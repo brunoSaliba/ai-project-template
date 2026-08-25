@@ -89,6 +89,25 @@ Plan stack-specific quality/security automation, such as:
 - secret scanning/push protection integration;
 - deployment safety checks.
 
+### Dependency management setup
+
+Read `.ai/dependency-governance.md`.
+
+Dependency automation must be derived from the architecture that was approved at the Definition Gate. The generic template configures only GitHub Actions; do not assume `npm`, `pip`, `nuget`, Maven or any other application ecosystem before the architecture establishes it.
+
+The bootstrap plan must state:
+
+- which package ecosystems are actually used by the approved stack;
+- which ecosystems will be added to `.github/dependabot.yml`;
+- weekly grouped minor/patch version updates by default;
+- low simultaneous routine PR limits;
+- semver-major version upgrades excluded from routine automated version-update PRs by default;
+- security updates remain prioritized and are not silently ignored;
+- no dependency auto-merge;
+- CI and human review remain mandatory.
+
+Major upgrades discovered later must be handled as explicit `TASK`/`FEATURE` work with impact and migration analysis rather than routine bot maintenance.
+
 ## Human Plan Gate
 
 Show planned repository structure, dependencies, workflows, write scope, delivery slices and test/security gates. Stop until explicit approval.
@@ -96,6 +115,8 @@ Show planned repository structure, dependencies, workflows, write scope, deliver
 ## Phase 7 — Scaffold
 
 Only now create application/source code and stack-specific CI according to the plan.
+
+Configure `.github/dependabot.yml` for the approved stack exactly as authorized in the bootstrap plan. Do not enable application ecosystems that were not approved.
 
 Validate a clean build/test baseline before beginning product features.
 

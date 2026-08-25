@@ -96,6 +96,21 @@ The methodology governs capabilities; capabilities do not govern the methodology
 
 A task records both repository write scope and external side-effect scope. The Plan Gate freezes both. Tool/plugin evidence must be independently verified before it can satisfy verification or review requirements.
 
+## Dependency automation
+
+Dependency bots are maintenance capabilities, not an alternate delivery workflow. Read `.ai/dependency-governance.md`.
+
+Rules:
+
+- enable package ecosystems only after they are part of the approved project architecture;
+- the generic template configures only GitHub Actions;
+- routine minor/patch updates should be grouped and rate-limited to avoid PR floods;
+- semver-major version upgrades are manual `TASK`/`FEATURE` work by default, with impact/migration analysis and normal verification;
+- security updates remain prioritized and must not be silently ignored merely because routine major version PRs are disabled;
+- dependency PRs never auto-merge and still require CI plus human review.
+
+During `INIT PROJECT`, dependency-management configuration is derived from the approved stack and included explicitly in the bootstrap implementation plan before the Plan Gate.
+
 ## Production boundary
 
 Merge and deployment are separate decisions. A task that includes `PRODUCTION_CHANGE` or `DESTRUCTIVE` actions requires a Production Gate before execution. The production plan must state target, blast radius, rollback/roll-forward and verification. After execution, production verification must use fresh evidence.
