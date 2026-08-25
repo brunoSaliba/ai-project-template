@@ -85,3 +85,4 @@ A plugin's claim is evidence, not authority. Record material evidence with `pyth
 ## Switching AI models
 
 The project is deliberately model-independent. If one worker runs out of tokens, open the same repository/branch in another worker and use `RESUME`. Human gates, approved architecture, write scope and external-action permissions remain unchanged. The new worker reconstructs context from `state.json`, `session-handoff.md`, checkpoints, approved artifacts and live Git evidence rather than relying on the previous chat.
+# ai-project-template
