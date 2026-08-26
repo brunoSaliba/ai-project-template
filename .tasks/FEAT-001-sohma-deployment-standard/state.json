@@ -4,7 +4,7 @@
   "title": "Add SOHMA-style deployment standard",
   "track": "FEATURE",
   "complexity": 4,
-  "phase": "definition",
+  "phase": "implementation",
   "blocked": true,
   "block_reason": "Candidate implementation was prepared before the task was registered. No further implementation or PR should proceed until Definition and Plan gates are explicitly approved.",
   "security": {
@@ -14,10 +14,26 @@
     "security_review_required": true
   },
   "gates": {
-    "definition": {"status": "pending", "approved_by": null, "approved_at": null},
-    "plan": {"status": "pending", "approved_by": null, "approved_at": null},
-    "security": {"status": "pending", "approved_by": null, "approved_at": null},
-    "production": {"status": "not_required", "approved_by": null, "approved_at": null}
+    "definition": {
+      "status": "approved",
+      "approved_by": "Bruno Saliba",
+      "approved_at": "2026-08-26T13:01:57+00:00"
+    },
+    "plan": {
+      "status": "approved",
+      "approved_by": "Bruno Saliba",
+      "approved_at": "2026-08-26T13:02:00+00:00"
+    },
+    "security": {
+      "status": "pending",
+      "approved_by": null,
+      "approved_at": null
+    },
+    "production": {
+      "status": "not_required",
+      "approved_by": null,
+      "approved_at": null
+    }
   },
   "repo_write_scope": [
     "AGENTS.md",
@@ -35,7 +51,7 @@
     "artifact_review": "completed",
     "threat_model": "completed",
     "planning": "completed",
-    "implementation": "blocked",
+    "implementation": "pending",
     "testing": "pending",
     "verification": "pending",
     "code_review": "pending",
@@ -51,7 +67,10 @@
     "destructive": false,
     "security_sensitive": true
   },
-  "external_actions": {"allowed": [], "evidence": []},
+  "external_actions": {
+    "allowed": [],
+    "evidence": []
+  },
   "continuity": {
     "last_agent": "ChatGPT",
     "current_unit": "Recover candidate deployment-standard diff into protocol governance",
@@ -59,5 +78,6 @@
     "last_checkpoint": null,
     "last_checkpoint_at": null,
     "last_handoff_at": null
-  }
+  },
+  "updated_at": "2026-08-26T13:02:00+00:00"
 }
