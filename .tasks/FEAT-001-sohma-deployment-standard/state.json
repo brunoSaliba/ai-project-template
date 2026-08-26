@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "id": "FEAT-001",
+  "title": "Add SOHMA-style deployment standard",
+  "track": "FEATURE",
+  "complexity": 4,
+  "phase": "definition",
+  "blocked": true,
+  "block_reason": "Candidate implementation was prepared before the task was registered. No further implementation or PR should proceed until Definition and Plan gates are explicitly approved.",
+  "security": {
+    "risk": "high",
+    "security_sensitive": true,
+    "threat_model_required": true,
+    "security_review_required": true
+  },
+  "gates": {
+    "definition": {"status": "pending", "approved_by": null, "approved_at": null},
+    "plan": {"status": "pending", "approved_by": null, "approved_at": null},
+    "security": {"status": "pending", "approved_by": null, "approved_at": null},
+    "production": {"status": "not_required", "approved_by": null, "approved_at": null}
+  },
+  "repo_write_scope": [
+    "AGENTS.md",
+    ".ai/deployment-standard.md",
+    ".ai/platforms/bneli-vps.md",
+    ".ai/workflows/init-project.md",
+    ".ai/workflows/init-existing-project.md",
+    ".ai/workflows/production-change.md",
+    ".tasks/FEAT-001-sohma-deployment-standard/**"
+  ],
+  "status": {
+    "product": "completed",
+    "specification": "completed",
+    "architecture": "completed",
+    "artifact_review": "completed",
+    "threat_model": "completed",
+    "planning": "completed",
+    "implementation": "blocked",
+    "testing": "pending",
+    "verification": "pending",
+    "code_review": "pending",
+    "security_review": "pending",
+    "retrospective": "pending",
+    "production_plan": "not_required",
+    "production_verification": "not_required"
+  },
+  "effects": {
+    "repo_write": true,
+    "external_write": false,
+    "production_change": false,
+    "destructive": false,
+    "security_sensitive": true
+  },
+  "external_actions": {"allowed": [], "evidence": []},
+  "continuity": {
+    "last_agent": "ChatGPT",
+    "current_unit": "Recover candidate deployment-standard diff into protocol governance",
+    "next_action": "Obtain explicit Definition Gate approval, then Plan Gate approval before treating the candidate diff as authorized implementation.",
+    "last_checkpoint": null,
+    "last_checkpoint_at": null,
+    "last_handoff_at": null
+  }
+}
