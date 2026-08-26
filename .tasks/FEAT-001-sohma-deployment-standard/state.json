@@ -4,9 +4,9 @@
   "title": "Add SOHMA-style deployment standard",
   "track": "FEATURE",
   "complexity": 4,
-  "phase": "implementation",
-  "blocked": true,
-  "block_reason": "Candidate implementation was prepared before the task was registered. No further implementation or PR should proceed until Definition and Plan gates are explicitly approved.",
+  "phase": "ready_for_pr",
+  "blocked": false,
+  "block_reason": null,
   "security": {
     "risk": "high",
     "security_sensitive": true,
@@ -25,9 +25,9 @@
       "approved_at": "2026-08-26T13:02:00+00:00"
     },
     "security": {
-      "status": "pending",
-      "approved_by": null,
-      "approved_at": null
+      "status": "approved",
+      "approved_by": "Bruno Saliba",
+      "approved_at": "2026-08-26T21:05:18+00:00"
     },
     "production": {
       "status": "not_required",
@@ -51,12 +51,12 @@
     "artifact_review": "completed",
     "threat_model": "completed",
     "planning": "completed",
-    "implementation": "pending",
-    "testing": "pending",
-    "verification": "pending",
-    "code_review": "pending",
-    "security_review": "pending",
-    "retrospective": "pending",
+    "implementation": "completed",
+    "testing": "completed",
+    "verification": "completed",
+    "code_review": "completed",
+    "security_review": "completed",
+    "retrospective": "completed",
     "production_plan": "not_required",
     "production_verification": "not_required"
   },
@@ -72,12 +72,12 @@
     "evidence": []
   },
   "continuity": {
-    "last_agent": "ChatGPT",
-    "current_unit": "Recover candidate deployment-standard diff into protocol governance",
-    "next_action": "Obtain explicit Definition Gate approval, then Plan Gate approval before treating the candidate diff as authorized implementation.",
-    "last_checkpoint": null,
-    "last_checkpoint_at": null,
-    "last_handoff_at": null
+    "last_agent": "Cursor Grok 4.6",
+    "current_unit": "Independent verification, reviews, and retrospective against main implementation",
+    "next_action": "Human Security Gate. security-review.md is reviewer APPROVED with explicit residual-risk acceptance required; it is not gate approval.",
+    "last_checkpoint": "001-checkpoint.json",
+    "last_checkpoint_at": "2026-08-26T20:48:13+00:00",
+    "last_handoff_at": "2026-08-26T20:48:13+00:00"
   },
-  "updated_at": "2026-08-26T13:02:00+00:00"
+  "updated_at": "2026-08-26T21:05:18+00:00"
 }

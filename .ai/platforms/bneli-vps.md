@@ -21,7 +21,7 @@ Never allocate these to a new project without explicit revalidation and owner ap
 - `443` — host NGINX HTTPS
 - `3000` — known `portalcliente-web-1`
 - `8003` — known `calculo-vigas-web-1`
-- `32769` — known `hermes-agent-*` public binding
+- `32769` — known `hermes-agent-*` public binding (existing occupancy, not a pattern to copy; new services bind to loopback only)
 
 Known SOHMA loopback bindings also include:
 
