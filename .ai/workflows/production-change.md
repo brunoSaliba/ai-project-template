@@ -13,4 +13,22 @@ Use this overlay whenever the planned work includes a production deployment, liv
 9. Record `production_verification=completed` and promote durable operational knowledge to `.memory-bank/ops/`.
 10. If rollback requires a destructive or materially different action not already approved, stop and request a new authorization unless the approved plan explicitly pre-authorized that rollback.
 
+## Shared SOHMA-style VPS/GHCR deployments
+
+When `.ai/deployment-standard.md` applies:
+
+- revalidate the live VPS before final port selection or first deployment;
+- for the shared `*.bneli.tech` host, also read `.ai/platforms/bneli-vps.md`;
+- internet ingress remains on host NGINX 80/443;
+- application containers bind published host ports only to `127.0.0.1`;
+- do not publish PostgreSQL to the host;
+- production Compose pulls approved GHCR images and uses `pull_policy: always`;
+- verify the deployed image/tag/digest rather than assuming `latest` is the intended build;
+- never echo, log, commit or place a GHCR PAT in an example command; use an approved credential mechanism, `$GHCR_PAT` reference, or interactive `read -s`;
+- `NEXT_PUBLIC_*` values for prebuilt frontend images come from GitHub Actions repository variables at build time, not the VPS runtime `.env`;
+- NGINX site installation, symlink creation, reload and `certbot --nginx` are production actions and must be explicitly covered by the Production Gate;
+- run `nginx -t` before reload and verify both loopback upstream health and public HTTPS afterward.
+
+If the live inventory conflicts with the approved plan (for example the selected port became occupied), stop and return to planning/change control rather than improvising a new port in production.
+
 Merge is not production authorization. Production authorization is not permission to merge.

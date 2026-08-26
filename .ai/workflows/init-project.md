@@ -25,6 +25,21 @@ Produce a concise discovery record covering:
 
 Avoid interrogating the human for low-value details. Make reasonable, clearly labeled assumptions where they are reversible; escalate decisions that affect scope, security, architecture or cost.
 
+If the intended deployment target is the shared SOHMA-style VPS/GHCR model, read `.ai/deployment-standard.md`. If the target is the shared `*.bneli.tech` VPS, also read `.ai/platforms/bneli-vps.md`.
+
+Known VPS inventory is context only. **Before fixing host ports, request fresh operator evidence** with:
+
+```bash
+echo '=== occupied sockets ==='
+ss -tulpn
+echo '=== docker ==='
+docker ps --format 'table {{.Names}}\t{{.Ports}}'
+echo '=== nginx ==='
+ls -la /etc/nginx/sites-enabled
+```
+
+Do not choose or reserve ports until the returned evidence has been reviewed.
+
 ## Phase 2 — Product definition
 
 Product Manager creates:
@@ -56,6 +71,17 @@ Architecture must cover, as applicable:
 - secrets/configuration;
 - CI/CD security strategy;
 - backup/restore and failure handling.
+
+If the shared VPS/GHCR standard applies, architecture/deployment decisions must explicitly cover:
+
+- Dockerized services;
+- GHCR image naming and service boundaries;
+- host NGINX reverse proxy;
+- loopback-only app host bindings;
+- selected host ports backed by fresh VPS evidence;
+- no host-published PostgreSQL port;
+- GitHub build-time repository variables for `NEXT_PUBLIC_*` where applicable;
+- GHCR private-pull authentication without repository-stored credentials.
 
 ## Phase 5 — Independent artifact review
 
@@ -108,6 +134,19 @@ The bootstrap plan must state:
 
 Major upgrades discovered later must be handled as explicit `TASK`/`FEATURE` work with impact and migration analysis rather than routine bot maintenance.
 
+### Deployment setup
+
+When the SOHMA-style deployment standard is approved, read `.ai/deployment-standard.md` and include only the applicable deployment artifacts, normally:
+
+- `.github/workflows/ci.yml`;
+- `.github/workflows/publish.yml`;
+- `deploy/docker-compose.yml`;
+- `deploy/nginx/<domain>.conf`;
+- `deploy/.env.example`;
+- documentation of required GitHub repository variables and host-side configuration.
+
+The production Compose uses prebuilt `image:` references plus `pull_policy: always`; application ports published to the host bind only to `127.0.0.1`. Host NGINX/Certbot installation commands are production actions and are not executed during repository scaffold.
+
 ## Human Plan Gate
 
 Show planned repository structure, dependencies, workflows, write scope, delivery slices and test/security gates. Stop until explicit approval.
@@ -117,6 +156,8 @@ Show planned repository structure, dependencies, workflows, write scope, deliver
 Only now create application/source code and stack-specific CI according to the plan.
 
 Configure `.github/dependabot.yml` for the approved stack exactly as authorized in the bootstrap plan. Do not enable application ecosystems that were not approved.
+
+If the SOHMA-style deployment standard is approved, create/review the planned repository deployment artifacts without performing live VPS mutations. Validate Compose configuration and workflow syntax where tooling permits.
 
 Validate a clean build/test baseline before beginning product features.
 
