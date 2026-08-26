@@ -92,7 +92,6 @@ For security-sensitive work:
 
 Read `.ai/security/security-baseline.md` and `.ai/workflows/security-sensitive-change.md`.
 
-
 ## 5. Plugin, skill and tool governance
 
 Plugins, skills, MCP servers, connectors and external tools are subordinate capabilities of this protocol. Read `.ai/plugin-governance.md` whenever such a capability is relevant.
@@ -171,6 +170,23 @@ Required practices:
 - add timeouts and bounded retries for external dependencies;
 - use least privilege for runtime and CI/CD identities;
 - do not add dependencies without an explicit need and review.
+
+### Shared VPS deployment standard
+
+If the approved architecture targets the SOHMA-style shared VPS/GHCR model, read `.ai/deployment-standard.md` and, for `*.bneli.tech`, `.ai/platforms/bneli-vps.md`.
+
+Key rules include:
+
+- GitHub Actions builds/publishes images to GHCR;
+- production Compose pulls prebuilt images with `pull_policy: always`;
+- NGINX is on the host, not in Compose;
+- application host bindings are loopback-only (`127.0.0.1`);
+- do not expose host ports `80`, `443`, `22` or `5432` from application Compose;
+- never commit or demonstrate a real GHCR PAT/token;
+- `NEXT_PUBLIC_*` values used by prebuilt frontend images are GitHub build-time repository variables, not VPS runtime `.env` values;
+- port allocation must use fresh VPS evidence before ports are fixed. The known platform inventory is never sufficient by itself.
+
+Repository deploy artifacts may be planned/implemented after the appropriate gates. Any live VPS mutation remains a production change and requires the Production Gate.
 
 ## 9. Completion is not "code written"
 
