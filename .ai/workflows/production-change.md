@@ -17,7 +17,17 @@ Use this overlay whenever the planned work includes a production deployment, liv
 
 When `.ai/deployment-standard.md` applies:
 
-- revalidate the live VPS before final port selection or first deployment;
+- revalidate the live VPS before final port selection or first deployment; request this read-only inventory from the operator and do not select or change ports until the output has been reviewed:
+
+```bash
+echo '=== occupied sockets ==='
+ss -tulpn
+echo '=== docker ==='
+docker ps --format 'table {{.Names}}\t{{.Ports}}'
+echo '=== nginx ==='
+ls -la /etc/nginx/sites-enabled
+```
+
 - for the shared `*.bneli.tech` host, also read `.ai/platforms/bneli-vps.md`;
 - internet ingress remains on host NGINX 80/443;
 - application containers bind published host ports only to `127.0.0.1`;

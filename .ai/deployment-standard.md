@@ -16,7 +16,7 @@ This is a platform standard, not permission to deploy. Production actions remain
 - The reverse proxy is NGINX on the HOST. Do not add Caddy or a reverse-proxy container to Compose.
 - Application ports exposed to the host bind only to loopback: `127.0.0.1:<port>:<container-port>`.
 - Never publish host ports `80`, `443`, `22` or `5432` from application Compose files.
-- A PostgreSQL service owned by the Compose stack has no host-published port unless a separately approved operational requirement exists.
+- A PostgreSQL service owned by the Compose stack has no host-published port.
 - NGINX sites use `/etc/nginx/sites-available/<domain>` plus a symlink in `/etc/nginx/sites-enabled/`.
 - HTTPS is provisioned using `certbot --nginx` after HTTP routing is valid.
 - Private GHCR pulls require authenticated `docker login` on the VPS.
@@ -33,7 +33,8 @@ When this deployment model is approved, plan the minimum applicable artifacts:
   - on push to `main`, build and push the approved service images to GHCR;
   - publish both `latest` and the immutable commit SHA tag;
 - `deploy/docker-compose.yml`
-  - use `image:` only for application services;
+  - application services use prebuilt GHCR `image:` references (no VPS-side `build:` for those services);
+  - datastores may use upstream `image:` names on the internal Docker network only;
   - `pull_policy: always`;
   - loopback-only published app ports;
   - no host-published PostgreSQL port;
