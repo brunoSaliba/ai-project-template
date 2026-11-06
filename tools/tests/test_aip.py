@@ -19,20 +19,40 @@ class ProtocolTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             aip.blank_state("BUG-001", "auth bug", "BUGFIX", 2, True, "high")
 
-    def test_feature_requires_definition_and_plan_gates(self):
+    def test_feature_requires_plan_gate_only(self):
         state = aip.blank_state("FEAT-001", "x", "FEATURE", 4, False, "medium")
+        self.assertEqual(state["gates"]["definition"]["status"], "not_required")
         errors = aip.required_gate_errors(state, "implementation")
-        self.assertEqual(len(errors), 2)
-        state["gates"]["definition"]["status"] = "approved"
+        self.assertEqual(len(errors), 1)
         state["gates"]["plan"]["status"] = "approved"
         self.assertEqual(aip.required_gate_errors(state, "implementation"), [])
 
-    def test_security_gate_required_only_for_pr(self):
-        state = aip.blank_state("FEAT-001", "auth", "FEATURE", 5, True, "high")
-        state["gates"]["definition"]["status"] = "approved"
+    def test_legacy_v3_definition_gate_still_enforced(self):
+        state = aip.blank_state("FEAT-002", "x", "FEATURE", 4, False, "medium")
+        state["schema_version"] = 3
+        state["gates"]["definition"]["status"] = "pending"
         state["gates"]["plan"]["status"] = "approved"
-        self.assertEqual(aip.required_gate_errors(state, "implementation"), [])
-        self.assertIn("Human security gate is not approved", aip.required_gate_errors(state, "pr"))
+        self.assertEqual(len(aip.required_gate_errors(state, "implementation")), 1)
+
+    def test_security_is_folded_into_merge_but_requires_review_section(self):
+        state = aip.blank_state("FEAT-001", "auth", "FEATURE", 5, True, "high")
+        self.assertEqual(state["gates"]["security"]["status"], "not_required")
+        state["gates"]["plan"]["status"] = "approved"
+        self.assertEqual(aip.required_gate_errors(state, "pr"), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            self.assertIn("review.md is missing", aip.review_section_errors(d, state))
+            empty = "# Review\n\n## Security review\n\n<!-- fill -->\n"
+            filled = "# Review\n\n## Security review\n\nInvariants: A\nFindings: none\nResidual risk: low\n\n## Other\n"
+            (d / "review.md").write_text(empty, encoding="utf-8")
+            self.assertTrue(aip.review_section_errors(d, state))
+            (d / "review.md").write_text(filled, encoding="utf-8")
+            self.assertEqual(aip.review_section_errors(d, state), [])
+
+    def test_plan_gate_requires_threat_model_for_sensitive_work(self):
+        state = aip.blank_state("FEAT-003", "auth", "FEATURE", 5, True, "high")
+        self.assertEqual(state["status"]["threat_model"], "pending")
+        self.assertEqual(state["status"]["artifact_review"], "not_required")
 
     def test_scope_matching(self):
         self.assertTrue(aip.matches_scope("src/Auth/Login.cs", ["src/Auth/**"]))
@@ -51,10 +71,14 @@ class ProtocolTests(unittest.TestCase):
         state["status"]["retrospective"] = "not_required"
         self.assertEqual(aip.completion_errors(state), [])
 
-    def test_definition_gate_preconditions_are_represented(self):
-        state = aip.blank_state("FEAT-001", "x", "FEATURE", 4, False, "medium")
-        self.assertEqual(state["status"]["specification"], "pending")
-        self.assertEqual(state["status"]["artifact_review"], "pending")
+    def test_lean_artifacts(self):
+        feature = aip.blank_state("FEAT-001", "x", "FEATURE", 4, False, "medium")
+        task = aip.blank_state("TASK-001", "x", "TASK", 1, False, "low")
+        self.assertTrue(aip.artifact_required("plan.md", task))
+        self.assertFalse(aip.artifact_required("review.md", task))
+        self.assertTrue(aip.artifact_required("review.md", feature))
+        for name in ("prd.md", "specification.md", "architecture.md", "threat-model.md", "retrospective.md", "security-review.md"):
+            self.assertFalse(aip.artifact_required(name, feature))
 
     def test_project_requires_threat_model(self):
         state = aip.blank_state("PROJ-000", "x", "PROJECT", 8, True, "high")
@@ -101,7 +125,7 @@ class PluginGovernanceTests(unittest.TestCase):
 
     def test_schema_v3_contains_external_governance(self):
         state = aip.blank_state("FEAT-014", "x", "FEATURE", 4, False, "low")
-        self.assertEqual(state["schema_version"], 3)
+        self.assertEqual(state["schema_version"], aip.LEAN_SCHEMA)
         self.assertIn("effects", state)
         self.assertIn("external_actions", state)
         self.assertIn("production", state["gates"])
@@ -122,9 +146,8 @@ class GovernanceMutationTests(unittest.TestCase):
         aip.save_json(d / "state.json", state)
         return d
 
-    def test_new_production_boundary_invalidates_prior_definition_gate(self):
+    def test_new_production_boundary_adds_production_gate_and_threat_model(self):
         state = aip.blank_state("FEAT-020", "feature", "FEATURE", 4, False, "medium")
-        state["gates"]["definition"]["status"] = "approved"
         state["status"]["threat_model"] = "not_required"
         state["status"]["security_review"] = "not_required"
         directory = self._write_task(state)
@@ -134,10 +157,10 @@ class GovernanceMutationTests(unittest.TestCase):
         })()
         aip.cmd_allow_action(args)
         updated = aip.load_json(directory / "state.json")
-        self.assertEqual(updated["gates"]["definition"]["status"], "pending")
+        self.assertEqual(updated["gates"]["production"]["status"], "pending")
+        self.assertEqual(updated["gates"]["security"]["status"], "not_required")
         self.assertEqual(updated["status"]["threat_model"], "pending")
-        self.assertTrue((directory / "production-plan.md").exists())
-        self.assertTrue((directory / "threat-model.md").exists())
+        self.assertTrue((directory / "review.md").exists())
 
     def test_repo_scope_frozen_after_plan_gate(self):
         state = aip.blank_state("FEAT-021", "feature", "FEATURE", 4, False, "low")
@@ -168,16 +191,18 @@ class CrossAIHandoffTests(unittest.TestCase):
 
     def test_schema_v3_contains_continuity_without_changing_gates(self):
         state = aip.blank_state("FEAT-030", "handoff", "FEATURE", 4, False, "low")
-        self.assertEqual(state["schema_version"], 3)
+        self.assertEqual(state["schema_version"], aip.LEAN_SCHEMA)
         self.assertIn("continuity", state)
         self.assertIsNone(state["continuity"]["last_checkpoint"])
-        self.assertEqual(state["gates"]["definition"]["status"], "pending")
+        self.assertEqual(state["gates"]["plan"]["status"], "pending")
 
-    def test_create_task_files_creates_handoff_and_checkpoints(self):
+    def test_create_task_files_creates_plan_review_and_checkpoints(self):
         state = aip.blank_state("FEAT-031", "handoff", "FEATURE", 4, False, "low")
         directory = aip.TASKS_DIR / "FEAT-031-handoff"
         aip.create_task_files(directory, state)
-        self.assertTrue((directory / "session-handoff.md").exists())
+        self.assertTrue((directory / "plan.md").exists())
+        self.assertTrue((directory / "review.md").exists())
+        self.assertFalse((directory / "session-handoff.md").exists())
         self.assertTrue((directory / "checkpoints").is_dir())
 
     def test_checkpoint_preserves_gate_and_scope(self):

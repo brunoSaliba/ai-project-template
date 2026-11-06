@@ -10,6 +10,6 @@ Use only for urgent production restoration or active security containment.
 6. Run targeted build/tests plus mandatory governance checks.
 7. Independent code review; Security Reviewer when applicable.
 8. Human-controlled PR/merge/deploy.
-9. Follow with root-cause retrospective and any non-urgent hardening as separate work.
+9. Follow with a short root-cause note (Memory Bank) and any non-urgent hardening as separate work.
 
 Urgency reduces ceremony, not accountability.

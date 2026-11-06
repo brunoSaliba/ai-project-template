@@ -22,13 +22,13 @@ Read the Memory Bank `README.md` index and only needed documents. Do not read cl
 
 Security-sensitive = touches a trust boundary or security property (authn/z, tenancy, secrets, crypto, sensitive data, uploads/parsing, outbound URLs/webhooks, injection/exec surfaces, payments, privileged jobs, audit logs, CI/CD/IaC/containers/prod config, privileged dependencies, abuse controls, new internet-facing endpoint). Unsure → read `.ai/rubrics/security-risk.md`.
 
-Then: minimum track `FEATURE` (except genuine `HOTFIX`), `threat-model.md`, explicit invariants, negative tests, Security Reviewer sign-off, residual risk recorded, Security Gate. Scanner pass ≠ safe.
+Then: minimum track `FEATURE` (except genuine `HOTFIX`), a `Threat model` section in `plan.md` with explicit invariants, negative tests for those invariants, an independent `## Security review` in `review.md` (CI fails without it), residual risk recorded. Scanner pass ≠ safe.
 
 ## 4. Human gates
 
-`PROJECT`/`FEATURE`/`EPIC`: **Definition Gate**, **Plan Gate**, human PR review/merge. Security-sensitive: + **Security Gate**. Production/destructive effects: + **Production Gate** (merge ≠ production approval).
+Two gates: (1) **Plan Gate** for `PROJECT`/`FEATURE`/`EPIC` — approves definition (acceptance, architecture, threat model) and plan/write scope together, before code; (2) **human PR review/merge** — for security-sensitive work it also approves the `## Security review`. A **Production Gate** exists only for effects outside the CI/CD pipeline (manual VPS changes, destructive migrations, data deletion); a deploy the pipeline runs on merge is covered by the merge.
 
-Agents never: approve a gate, edit approval metadata, infer approval from silence, merge to `main`, weaken branch protection/CI/scanning/policy, or deploy/mutate production without the Production Gate.
+Agents never: approve a gate, edit approval metadata, infer approval from silence, merge to `main`, weaken branch protection/CI/scanning/policy, or mutate production outside the pipeline without the Production Gate.
 
 ## 5. Plugins, skills, MCP, external tools
 
@@ -43,7 +43,7 @@ Before implementation (discovery→planning): no application-code changes; write
 | Work | Review |
 |---|---|
 | TASK / BUGFIX, not sensitive | One separate in-context pass over the diff (`.ai/roles/code-reviewer.md`), noted in 3-6 lines. No subagent. |
-| FEATURE / EPIC / PROJECT | Fresh subagents for artifact review, verification, code review. |
+| FEATURE / EPIC / PROJECT | One fresh reviewer for `plan.md` before the Plan Gate; fresh subagent for code review (+ verification reading existing evidence). |
 | Security-sensitive | Fresh subagent for security review (else separated pass, limitation recorded). Author is never the only security reviewer. |
 | HOTFIX | Minimal review before merge, full after. |
 
@@ -53,11 +53,11 @@ Subagents get a narrow brief (`.ai/templates/subagent-brief.md`): diff, criteria
 
 Execute approved requirements; invent none. Smallest coherent change, repo conventions. Server-side validation/authorization, fail closed, parameterized data access, no secrets in source/logs, timeouts on external calls, least privilege, no new dependency without need and review. Shared VPS/GHCR targets: `.ai/deployment-standard.md`; live VPS changes need the Production Gate; never commit real tokens.
 
-Verification cadence: batch edits; iterate on the affected test; full suite/typecheck/lint/build once at the end; truncate output; same failure twice → diagnose, don't re-run.
+Testing: follow the budget in `.ai/policies/testing-policy.md` (TASK 0-2 tests, BUGFIX 1 regression, FEATURE 1 per acceptance criterion; negative tests only for threat-model invariants). Run only affected tests; CI runs the full suite; Verifier reads existing evidence; truncate output; same failure twice → diagnose, don't re-run.
 
 ## 9. Completion
 
-Per `.ai/policies/definition-of-done.md`: criteria met, checks pass, review per §7, no unresolved Critical/High without human risk acceptance, docs/Memory Bank updated, CI green, PR ready for human review. Artifacts scale: `TASK` = short `plan.md`; `BUGFIX` = root cause + plan + regression test; `FEATURE`+ = full set.
+Per `.ai/policies/definition-of-done.md`: criteria met, checks pass, review per §7, no unresolved Critical/High without human risk acceptance, docs/Memory Bank updated, CI green, PR ready for human review. Artifacts: `TASK` = short `plan.md`; `BUGFIX` = short `plan.md` (root cause + regression test); `FEATURE`/`EPIC`/`PROJECT` and security-sensitive = `plan.md` + `review.md`. Requirements, architecture, threat model and production plan are sections of `plan.md`; code review, verification and security review are sections of `review.md`. No PRD, spec, retrospective or session-handoff files (handoff only on deliberate worker switch).
 
 ## 10. Continuity and Memory
 

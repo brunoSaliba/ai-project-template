@@ -34,7 +34,7 @@ Task ID:
 
 ## Governance
 
-- [ ] Definition Gate approved if required
+- [ ] Plan Gate approved if required (FEATURE+)
 - [ ] Plan Gate approved if required
 - [ ] Write scope respected
 - [ ] Memory Bank updated where durable knowledge changed

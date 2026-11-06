@@ -7,21 +7,21 @@ Turns AI coding into a reproducible process: persistent state, separation of dut
 | Track | Flow |
 |---|---|
 | HOTFIX | Triage → Containment → Minimal Fix → Tests → Review (+Security if relevant) → PR |
-| BUGFIX | Diagnose → Reproduce → Plan → Fix → Tests → Review → PR |
+| BUGFIX | Diagnose → Reproduce → short plan → Fix → 1 regression test → Review → PR |
 | TASK | Short plan → Implement → Tests → Review → PR |
-| FEATURE | Spec → Architecture as needed → Artifact review → **Definition Gate** → Plan → **Plan Gate** → Implement → Test → Verify → Review → Retro → PR |
-| EPIC | FEATURE flow + threat model, decomposed plans/gates, staged implementation |
-| PROJECT | Discovery → PRD → Spec → Architecture → Threat model → Review → Definition Gate → bootstrap Plan → Plan Gate → scaffold |
+| FEATURE | `plan.md` (acceptance, architecture if needed, threat model if sensitive) → fresh review → **Plan Gate** → Implement → Test → Verify/Review → PR → **human merge** |
+| EPIC | FEATURE flow + decomposition into slices, each with its own PR |
+| PROJECT | Discovery → `plan.md` (charter, acceptance, architecture, threat model, bootstrap plan) → review → **Plan Gate** → scaffold |
 
-Security-sensitive work overlays extra controls and cannot use a quick path. Merge and deploy are separate: production/destructive work needs a Production Gate with target, blast radius, rollback and fresh post-change verification.
+Security-sensitive work overlays extra controls and cannot use a quick path. Deploy through the pipeline is covered by the human merge. Effects outside the pipeline (manual production changes, destructive actions) need a Production Gate with target, blast radius, rollback and fresh verification.
 
 ## State
 
-One directory per change: `.tasks/<ID>-<slug>/` with `state.json` (authoritative: gates, phase, security, `repo_write_scope`, `external_actions`), plus only the artifacts the track needs (`prd`, `specification`, `architecture`, `threat-model`, `plan`, `verification`, `code-review`, `security-review`, `retrospective`), `session-handoff.md` and `checkpoints/`. Never treat an unapproved gate as approved from chat.
+One directory per change: `.tasks/<ID>-<slug>/` with `state.json` (authoritative: gates, phase, security, `repo_write_scope`, `external_actions`), plus `plan.md` (and `review.md` for FEATURE+/security-sensitive) and `checkpoints/`. `session-handoff.md` only on deliberate worker switch. Never treat an unapproved gate as approved from chat.
 
 ## Human authority
 
-Gates cover decisions on scope, architecture, security posture or write scope. Agents prepare evidence and recommendations; they cannot approve.
+Two human decisions: the Plan Gate (scope, architecture, security posture, write scope) and the merge. Agents prepare evidence and recommendations; they cannot approve.
 
 ## Escalation
 

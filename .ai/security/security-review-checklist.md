@@ -44,4 +44,4 @@ The Security Reviewer adapts this checklist to the actual change.
 
 - [ ] Critical/High issues are fixed or explicitly human-accepted with rationale.
 - [ ] Residual risk is documented.
-- [ ] Security Gate is ready for human approval when required.
+- [ ] `## Security review` in review.md is filled and ready for the human PR reviewer.

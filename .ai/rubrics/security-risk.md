@@ -35,4 +35,4 @@ Treat as High unless strong evidence justifies Medium:
 
 - Low: normal workflow.
 - Medium: explicit security acceptance criteria and reviewer attention.
-- High: threat model + Security Reviewer + Security Gate mandatory.
+- High: threat model (plan.md section) + independent Security Reviewer + filled `## Security review` in review.md, checked by CI and the human merge.

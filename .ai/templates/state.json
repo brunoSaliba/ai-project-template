@@ -1,10 +1,10 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "id": "TASK-ID",
   "title": "Task title",
   "track": "FEATURE",
   "complexity": 4,
-  "phase": "definition",
+  "phase": "planning",
   "blocked": false,
   "block_reason": null,
   "security": {
@@ -15,7 +15,7 @@
   },
   "gates": {
     "definition": {
-      "status": "pending",
+      "status": "not_required",
       "approved_by": null,
       "approved_at": null
     },
@@ -37,18 +37,18 @@
   },
   "repo_write_scope": [],
   "status": {
-    "product": "pending",
-    "specification": "pending",
-    "architecture": "pending",
-    "artifact_review": "pending",
+    "product": "not_required",
+    "specification": "not_required",
+    "architecture": "not_required",
+    "artifact_review": "not_required",
     "threat_model": "pending",
     "planning": "pending",
     "implementation": "blocked",
     "testing": "pending",
-    "verification": "pending",
+    "verification": "not_required",
     "code_review": "pending",
     "security_review": "not_required",
-    "retrospective": "pending",
+    "retrospective": "not_required",
     "production_plan": "not_required",
     "production_verification": "not_required"
   },

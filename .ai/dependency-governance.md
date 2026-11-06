@@ -12,7 +12,7 @@ Examples:
 - React + .NET -> `npm`, `nuget`, `github-actions`
 - .NET only -> `nuget`, `github-actions`
 
-The generic template should configure only `github-actions`. Application ecosystems are added during `INIT PROJECT` after the Definition Gate and as part of the approved bootstrap plan.
+The generic template should configure only `github-actions`. Application ecosystems are added during `INIT PROJECT` after the Plan Gate and as part of the approved bootstrap plan.
 
 ## 2. Routine version updates
 

@@ -4,7 +4,7 @@ A vendor-neutral repository template for disciplined AI-assisted software engine
 
 The protocol makes AI agents follow a controlled path instead of jumping from a request directly to code:
 
-`Discovery -> Product -> Specification -> Architecture -> Review -> Definition Gate -> Plan -> Plan Gate -> Implementation -> Tests -> Verification -> Code Review -> Security Review -> PR -> Human Merge -> Production Gate (when needed) -> Production Verification`
+`Plan (acceptance + architecture + threat model) -> Fresh review -> Plan Gate -> Implementation -> Affected tests -> Code/Security Review -> PR -> CI -> Human Merge`
 
 Security is not a final checklist. It is part of discovery, requirements, architecture, planning, implementation, verification, CI and review.
 
