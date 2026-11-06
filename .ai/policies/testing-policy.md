@@ -2,6 +2,10 @@
 
 Testing depth follows risk, not file count.
 
+## Cost discipline
+
+Batch edits, then test. Iterate on the affected test/file; run the full suite, typecheck and build once before completion. Truncate output; do not re-run a failing test without a new hypothesis.
+
 ## Minimum expectations
 
 - BUGFIX: reproduce the defect, then add a regression test.

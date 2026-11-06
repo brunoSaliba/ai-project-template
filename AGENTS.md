@@ -1,251 +1,93 @@
 # AI Engineering Protocol — Constitution
 
-This repository is governed by the AI Engineering Protocol. These rules apply to every AI coding agent, subagent and automated coding workflow.
+Applies to every AI coding agent, subagent and automated workflow. Persistent repository state (`.tasks/<id>/state.json`, Git) outranks chat narrative; if they disagree, stop and surface the conflict.
 
 ## 1. Core rule
 
-Never begin implementation immediately after receiving a request.
+Never implement straight from a request. Before changing product code:
 
-Before changing product code:
+1. Classify the work (§2) and assess security risk (§4).
+2. Identify or create the task in `.tasks/` (skip only for read-only questions).
+3. Read **only** what the track needs (table below), then follow `.ai/workflows/<track>.md`.
+4. Respect every human gate and the `repo_write_scope`.
 
-1. Read this file.
-2. Read `.ai/methodology.md`.
-3. Read relevant `.memory-bank/` documents.
-4. Identify or create the task in `.tasks/`.
-5. Classify the work.
-6. Assess security risk.
-7. Follow the matching workflow in `.ai/workflows/`.
-8. Respect every human gate and repository write scope.
+A change of model, agent, IDE or session does not reset the workflow: follow `.ai/workflows/resume.md`.
 
-Persistent repository state outranks chat narrative. If chat and task state disagree, stop and surface the conflict.
+### Reading budget (lazy loading)
 
-A change of AI model, coding agent, IDE, or session does not reset the workflow. Before continuing work started by another worker, follow `.ai/workflows/resume.md`.
+| Track | Always read | Read only if relevant |
+|---|---|---|
+| TASK / BUGFIX | this file, the track workflow | `.memory-bank/<area>/` docs that touch the change; `.ai/rubrics/*` when classification is unclear |
+| FEATURE / EPIC / PROJECT | this file, the track workflow, `.ai/methodology.md` | relevant `.memory-bank/` docs, roles, templates |
+| Security-sensitive (any track) | + `.ai/security/security-baseline.md`, `.ai/workflows/security-sensitive-change.md` | the rest of `.ai/security/` |
+
+Rules: never read all of `.memory-bank/` — open the `README.md` index and only the documents the change needs. Never read closed tasks under `.tasks/` unless resuming or cited. Read plugin, deployment and production docs only when that capability is actually used (§5, §8). Do not re-read a file already in context.
 
 ## 2. Work classification
 
-Every request must be classified as one of:
+`HOTFIX` (urgent production restoration), `BUGFIX` (fix existing behavior), `TASK` (small, bounded), `FEATURE` (new/changed product behavior), `EPIC` (cross-cutting/multi-feature), `PROJECT` (new-project initialization).
 
-- `HOTFIX` — urgent production restoration with tightly controlled scope.
-- `BUGFIX` — correction of existing behavior without intentionally adding product capability.
-- `TASK` — small, well-bounded engineering change.
-- `FEATURE` — new or materially changed product behavior.
-- `EPIC` — cross-cutting, architectural or multi-feature body of work.
-
-New-project initialization uses the `PROJECT` track.
-
-Use `.ai/rubrics/complexity.md` and `.ai/rubrics/security-risk.md`.
-
-If hidden complexity appears, upgrade the track. Never downgrade mid-task merely to bypass governance.
+Use `.ai/rubrics/complexity.md` and `.ai/rubrics/security-risk.md` when the class is not obvious. If hidden complexity appears, upgrade the track; never downgrade mid-task to bypass governance.
 
 ## 3. Mandatory human gates
 
-`PROJECT`, `FEATURE` and `EPIC` require:
+`PROJECT`, `FEATURE` and `EPIC` require: **Definition Gate** (after spec/architecture review), **Plan Gate** (plan + write scope complete), **human PR review/merge**. Security-sensitive work also requires a **Security Gate**. Production/destructive side effects require a **Production Gate** (merge approval ≠ production approval).
 
-1. **Definition Gate** after product/specification/architecture review.
-2. **Plan Gate** after the implementation plan and write scope are complete.
-3. **Human PR review / merge** at the repository boundary.
+An agent must never: approve a gate; edit approval metadata; infer approval from silence; merge to `main`; weaken branch protection, CI, scanning or policy to pass; deploy or mutate production on merge approval alone.
 
-Security-sensitive work additionally requires a **Security Gate** before completion.
+## 4. Security is first-class
 
-Work that includes production or destructive side effects additionally requires a **Production Gate** before those actions are executed. Merge approval does not imply production approval.
+A change is security-sensitive if it touches or affects: authn/sessions/MFA/recovery; authorization/tenancy/ownership; secrets/credentials/keys; crypto or security-relevant randomness; personal/financial/regulated data; file upload or document/archive parsing; user-controlled URLs/outbound requests/webhooks; SQL/templates/deserialization/shell/code execution; payments/entitlements; privileged jobs/automation; audit logging; CI/CD, IaC, containers, production config; dependency changes with build/runtime privilege; rate limiting/abuse controls; any new internet-facing endpoint or trust boundary.
 
-An AI agent must never:
+For such work: minimum track `FEATURE` (except genuine `HOTFIX`); create/update `threat-model.md`; define security invariants; add security acceptance criteria and negative tests; require Security Reviewer sign-off; record residual risk. Passing scanners is not proof of safety.
 
-- approve a human gate;
-- edit approval metadata to simulate approval;
-- claim approval from silence;
-- merge to `main`;
-- weaken branch protections, CI, security scanning or policy to make a change pass;
-- treat merge approval as permission to deploy or mutate production.
+## 5. Plugins, skills, MCP and external tools
 
-## 4. Security is a first-class requirement
-
-Before design or implementation, decide whether the change affects a trust boundary or security property.
-
-The change is security-sensitive when it touches or materially affects any of the following:
-
-- authentication, sessions, MFA, password reset or account recovery;
-- authorization, RBAC/ABAC, object ownership, admin behavior or multi-tenancy;
-- secrets, credentials, tokens, API keys, certificates or cryptographic keys;
-- cryptography, signatures, hashing or random identifiers used for security;
-- personal, health, financial, regulated, confidential or otherwise sensitive data;
-- file upload, archive extraction, spreadsheet/document/media parsing or generated downloads;
-- user-controlled URLs, outbound network requests, webhooks or SSRF-relevant behavior;
-- SQL/query construction, deserialization, template execution, shell/process execution or code execution;
-- payments, billing, entitlements or financially meaningful state transitions;
-- privileged background jobs, queues, schedulers or automation;
-- logging/audit of sensitive actions;
-- CI/CD, GitHub Actions, deployment, infrastructure-as-code, containers or production configuration;
-- dependency or supply-chain changes with material runtime/build privileges;
-- rate limiting, abuse prevention, anti-automation or denial-of-service controls;
-- any new internet-facing endpoint or trust boundary.
-
-For security-sensitive work:
-
-- minimum normal track is `FEATURE`, except a genuine `HOTFIX` incident path;
-- create or update `threat-model.md`;
-- define explicit security invariants;
-- add security acceptance criteria and negative tests;
-- require Security Reviewer sign-off;
-- record residual risk and unresolved assumptions;
-- never treat passing scanners as proof of safety.
-
-Read `.ai/security/security-baseline.md` and `.ai/workflows/security-sensitive-change.md`.
-
-## 5. Plugin, skill and tool governance
-
-Plugins, skills, MCP servers, connectors and external tools are subordinate capabilities of this protocol. Read `.ai/plugin-governance.md` whenever such a capability is relevant.
-
-Classify every material capability use by its strongest side effect:
-
-- `READ`
-- `REPO_WRITE`
-- `EXTERNAL_WRITE`
-- `PRODUCTION_CHANGE`
-- `DESTRUCTIVE`
-
-`SECURITY_SENSITIVE` is an overlay for any action that affects a security property.
-
-Rules:
-
-- plugin/skill mandatory safety requirements must be respected;
-- when requirements conflict, follow the more restrictive rule if both can be satisfied, otherwise stop and surface the conflict;
-- plugin output is evidence, never approval;
-- a plugin cannot approve gates, expand scope, alter approved requirements/architecture, waive review, accept residual risk, merge, or authorize production;
-- non-read external actions must exist in the task's `external_actions.allowed` list before Plan Gate approval;
-- that allowlist is frozen after Plan Gate approval;
-- production/destructive actions require Production Gate approval before execution;
-- hard provider controls (IAM, protected environments, branch rules) should enforce these restrictions whenever available.
+Subordinate to this protocol. Read `.ai/plugin-governance.md` when one is actually used. Classify by strongest side effect: `READ`, `REPO_WRITE`, `EXTERNAL_WRITE`, `PRODUCTION_CHANGE`, `DESTRUCTIVE` (`SECURITY_SENSITIVE` is an overlay). Plugin output is evidence, never approval; a plugin cannot approve gates, expand scope, waive review or authorize production. Non-read external actions must be in `external_actions.allowed` before Plan Gate and are frozen after it.
 
 ## 6. Phase permissions
 
-### Discovery / Product / Specification / Architecture
+- Discovery / Product / Spec / Architecture / Planning: no application-code changes; writes limited to the task, `.memory-bank/`, design docs and required policy files. Planner defines exact `repo_write_scope`.
+- Implementation: only approved scope. If more is needed, stop and return to Planning.
+- Verification / Review: read-only except review artifacts; fixes go back to Implementer/Debugger.
 
-Application code modification is prohibited.
+## 7. Review proportional to risk
 
-Allowed writes are limited to the current task, `.memory-bank/`, architecture/design documentation and policy files specifically required by the workflow.
+| Work | Required review |
+|---|---|
+| TASK / BUGFIX, not security-sensitive | **One separate in-context review pass** over the diff using `.ai/roles/code-reviewer.md` as checklist, recorded in 3-6 lines (PR description or `code-review.md`). No subagent. |
+| FEATURE / EPIC / PROJECT | Fresh subagent for code review and verification; fresh artifact review before the Definition Gate. |
+| Security-sensitive (any track) | Fresh subagent (or, if unavailable, a clearly separated pass with the limitation recorded) for Security Review; the author may not be the only security reviewer. |
+| HOTFIX | Minimal review before merge; full review afterwards. |
 
-### Planning
-
-Application code modification remains prohibited. The Planner must define exact files or glob patterns in `repo_write_scope` before implementation.
-
-### Implementation
-
-The Implementer may change only approved scope.
-
-If a required change falls outside scope, stop and return to Planning. Do not silently expand scope.
-
-### Verification / Review
-
-Reviewers should be read-only except for review artifacts. Fixes return to Implementer/Debugger and are re-verified.
-
-## 7. Separation of duties
-
-Do not allow the same reasoning pass to be the only author and only reviewer of a security-sensitive artifact or implementation.
-
-Where subagents are available, use fresh agents for:
-
-- artifact review;
-- verification/testing;
-- code review;
-- security review.
-
-Where subagents are unavailable, perform clearly separated review passes and record that limitation.
+Subagents get a narrow brief (diff + criteria + the specific files), not the whole protocol.
 
 ## 8. Implementation discipline
 
-Implementation agents execute approved requirements and plans. They do not invent product requirements.
+Execute approved requirements; do not invent product requirements. Prefer the smallest coherent change and repository conventions. Validate and authorize server-side at trust boundaries; fail closed; parameterized data access; no secrets in source/logs/errors; timeouts and bounded retries on external calls; least privilege for runtime and CI identities; no new dependency without explicit need and review.
 
-Required practices:
+Shared VPS/GHCR deployment (SOHMA-style): read `.ai/deployment-standard.md` (and `.ai/platforms/bneli-vps.md` for `*.bneli.tech`) only when the architecture targets it. Live VPS changes are production changes (Production Gate). Never commit a real token.
 
-- prefer the smallest coherent change;
-- follow existing repository conventions;
-- use tests to drive bug fixes and critical logic where practical;
-- validate at trust boundaries server-side;
-- authorize every protected operation server-side;
-- use parameterized data access and safe framework APIs;
-- fail closed for authorization/security decisions;
-- keep secrets outside source code and logs;
-- avoid leaking sensitive data in errors, telemetry or traces;
-- add timeouts and bounded retries for external dependencies;
-- use least privilege for runtime and CI/CD identities;
-- do not add dependencies without an explicit need and review.
+### Verification cadence
 
-### Shared VPS deployment standard
+Batch edits, then verify. Iterate on the affected test/file; run the full suite, typecheck, lint and build **once** before completion. Limit output (tail/failures only). If the same test fails twice for the same reason, diagnose from the error instead of re-running.
 
-If the approved architecture targets the SOHMA-style shared VPS/GHCR model, read `.ai/deployment-standard.md` and, for `*.bneli.tech`, `.ai/platforms/bneli-vps.md`.
+## 9. Completion
 
-Key rules include:
+Complete only when applicable items of `.ai/policies/definition-of-done.md` hold: acceptance criteria, appropriate tests/build/lint/type checks, review per §7, security review when required (no unresolved Critical/High without explicit human risk acceptance), docs and Memory Bank updated, CI passing, PR ready for human review.
 
-- GitHub Actions builds/publishes images to GHCR;
-- production Compose pulls prebuilt images with `pull_policy: always`;
-- NGINX is on the host, not in Compose;
-- application host bindings are loopback-only (`127.0.0.1`);
-- do not expose host ports `80`, `443`, `22` or `5432` from application Compose;
-- never commit or demonstrate a real GHCR PAT/token;
-- `NEXT_PUBLIC_*` values used by prebuilt frontend images are GitHub build-time repository variables, not VPS runtime `.env` values;
-- port allocation must use fresh VPS evidence before ports are fixed. The known platform inventory is never sufficient by itself.
+Artifacts scale with the track: `TASK` = short `plan.md` only (no PRD, spec, architecture, threat model or retrospective unless security-sensitive); `BUGFIX` = root cause + plan + regression test (retrospective only if non-trivial); `FEATURE`+ = full artifact set.
 
-Repository deploy artifacts may be planned/implemented after the appropriate gates. Any live VPS mutation remains a production change and requires the Production Gate.
+## 10. Continuity (cross-AI)
 
-## 9. Completion is not "code written"
+`state.json`, Git and approved artifacts are authoritative; `session-handoff.md` is context only. Checkpoint cadence: `TASK`/`BUGFIX` — once at the end of the task (and before a deliberate worker switch); `FEATURE`+ — at meaningful milestones after fresh verification, not every small unit. A new worker follows `.ai/workflows/resume.md` before editing and produces a Resume Report. Changing workers never resets gates or expands scope. No secrets or sensitive records in handoffs/checkpoints.
 
-A task is complete only when all workflow-required items are satisfied, including:
-
-- acceptance criteria;
-- tests and build/lint/type checks appropriate to the stack;
-- verification against specification;
-- code review;
-- security review when required;
-- no unresolved Critical/High security finding unless a human owner explicitly accepts the risk;
-- documentation and Memory Bank updates;
-- retrospective;
-- CI passing;
-- PR ready for human review.
-
-## 10. Cross-AI continuity
-
-AI workers are disposable; repository state is durable. Every task carries cross-session continuity data.
-
-Rules:
-
-- after each meaningful implementation unit and fresh verification, create a checkpoint;
-- before a deliberate worker/model/session switch, create a handoff;
-- after an abrupt termination, the next worker reconstructs state from `state.json`, Git, the latest checkpoint, and approved artifacts;
-- `session-handoff.md` is context only and never overrides `state.json`, Git evidence, approved artifacts, or policy;
-- changing workers never resets human gates, never expands `repo_write_scope`, and never changes approved external actions;
-- a new worker that disagrees with an approved design must follow change control rather than rewriting it;
-- missing plugins/capabilities block only the affected approved external action unless that action is required for the current unit;
-- before any resumed edit, produce a Resume Report and inspect uncheckpointed changes;
-- never put secrets, credentials, raw sensitive records, or unnecessary personal data into handoffs/checkpoints.
-
-The commands are:
-
-- `python tools/aip.py checkpoint ...`
-- `python tools/aip.py handoff ...`
-- `python tools/aip.py resume ...`
-
-Read `.ai/workflows/resume.md`.
+CLI: `python tools/aip.py checkpoint|handoff|resume ...`
 
 ## 11. Memory Bank
 
-`.tasks/` answers: **What are we doing and what happened in this change?**
-
-`.memory-bank/` answers: **What is now durably true about this system?**
-
-At the end of work, promote durable knowledge from the task into the Memory Bank. Do not leave important architecture, integration, security or operational knowledge buried only in a retrospective.
+`.tasks/` = what we are doing and what happened. `.memory-bank/` = what is now durably true. At the end, promote only durable architecture/integration/security/ops knowledge — short, to the relevant document.
 
 ## 12. Commands
 
-- `INIT PROJECT` -> `.ai/workflows/init-project.md`
-- `INIT EXISTING PROJECT` -> `.ai/workflows/init-existing-project.md`
-- `RESUME` / continue current work -> `.ai/workflows/resume.md`
-- hotfix -> `.ai/workflows/hotfix.md`
-- bug -> `.ai/workflows/bugfix.md`
-- small bounded task -> `.ai/workflows/task.md`
-- feature -> `.ai/workflows/feature.md`
-- epic -> `.ai/workflows/epic.md`
-
-If security-sensitive, overlay `.ai/workflows/security-sensitive-change.md` on the selected workflow.
-
-If production/destructive side effects are planned, also overlay `.ai/workflows/production-change.md`.
+`INIT PROJECT` → `.ai/workflows/init-project.md` · `INIT EXISTING PROJECT` → `init-existing-project.md` · `RESUME` → `resume.md` · hotfix / bug / task / feature / epic → `.ai/workflows/<name>.md`. Security-sensitive: overlay `security-sensitive-change.md`. Production/destructive: overlay `production-change.md`.

@@ -8,7 +8,7 @@ A worker change is **not** a new task and grants **no new authority**. Existing 
 
 ## Before modifying any file
 
-1. Read `AGENTS.md` and applicable repository policies.
+1. Read `AGENTS.md`; open other policies only if the next action needs them.
 2. Identify the current task. Prefer an explicit task ID; otherwise use the current branch/task artifacts and do not guess when multiple candidates exist.
 3. Run `python tools/aip.py resume --task TASK-ID` when the CLI is available.
 4. Read the current task's `state.json`.
@@ -67,7 +67,7 @@ If the new worker does not have a plugin/tool needed for an approved external ac
 
 ## Checkpoint cadence
 
-Create a checkpoint after each independently meaningful implementation unit and after fresh verification. Also checkpoint before a deliberate model/session switch.
+`TASK`/`BUGFIX`: one checkpoint at the end of the task. `FEATURE`+: checkpoint at meaningful milestones after fresh verification (not every small unit). Always checkpoint before a deliberate model/session switch.
 
 Use:
 
