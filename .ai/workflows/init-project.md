@@ -45,19 +45,19 @@ Do not choose or reserve ports until the returned evidence has been reviewed.
 Product Manager creates:
 
 - `.memory-bank/project/project-charter.md`;
-- task `prd.md`.
+- the `Goal and acceptance criteria` section of the task `plan.md`.
 
 Include functional and non-functional security requirements from the beginning.
 
 ## Phase 3 — Technical specification
 
-Specification Engineer creates `specification.md` with testable behavior, contracts, validation/errors and security acceptance criteria.
+Specification Engineer adds to `plan.md` testable behavior, contracts, validation/errors and security acceptance criteria.
 
 ## Phase 4 — Architecture + threat model
 
-Architect creates `architecture.md`, relevant ADRs and initial durable system docs.
+Architect adds the `Architecture` section to `plan.md`, relevant ADRs and initial durable system docs.
 
-Security Reviewer creates/validates `threat-model.md` and data classification.
+Security Reviewer writes/validates the `Threat model` section of `plan.md` and data classification.
 
 Architecture must cover, as applicable:
 
@@ -85,9 +85,9 @@ If the shared VPS/GHCR standard applies, architecture/deployment decisions must 
 
 ## Phase 5 — Independent artifact review
 
-Artifact Reviewer reviews PRD/spec/architecture/threat model. Resolve findings before the gate.
+One fresh reviewer checks the `plan.md` sections (scope, architecture, threat model). Resolve findings before the Plan Gate.
 
-## Human Definition Gate
+## Human Plan Gate (definition + plan)
 
 Present:
 
@@ -103,7 +103,7 @@ Stop until explicit human approval is recorded. Application code remains prohibi
 
 ## Phase 6 — Bootstrap implementation plan
 
-Planner creates `plan.md` for repository scaffold and first delivery slices. Define exact `repo_write_scope`.
+Planner completes `plan.md` for repository scaffold and first delivery slices. Define exact `repo_write_scope`. The Plan Gate is requested once, after this phase, covering the definition above and the plan.
 
 Plan stack-specific quality/security automation, such as:
 
@@ -119,7 +119,7 @@ Plan stack-specific quality/security automation, such as:
 
 Read `.ai/dependency-governance.md`.
 
-Dependency automation must be derived from the architecture that was approved at the Definition Gate. The generic template configures only GitHub Actions; do not assume `npm`, `pip`, `nuget`, Maven or any other application ecosystem before the architecture establishes it.
+Dependency automation must be derived from the architecture that was approved at the Plan Gate. The generic template configures only GitHub Actions; do not assume `npm`, `pip`, `nuget`, Maven or any other application ecosystem before the architecture establishes it.
 
 The bootstrap plan must state:
 

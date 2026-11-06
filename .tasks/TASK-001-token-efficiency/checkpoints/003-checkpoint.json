@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "checkpoint": "003-checkpoint",
+  "task_id": "TASK-001",
+  "created_at": "2026-11-06T18:33:06+00:00",
+  "agent": "Claude Code",
+  "phase": "planning",
+  "current_unit": "lean-gates-artifacts-testing",
+  "next_action": "PR review",
+  "summary": null,
+  "completed": [],
+  "in_progress": [],
+  "decisions": [],
+  "known_issues": [],
+  "verification": [
+    "25 unit tests pass; validate"
+  ],
+  "workflow_snapshot": {
+    "gates": {
+      "definition": {
+        "status": "not_required",
+        "approved_by": null,
+        "approved_at": null
+      },
+      "plan": {
+        "status": "not_required",
+        "approved_by": null,
+        "approved_at": null
+      },
+      "security": {
+        "status": "not_required",
+        "approved_by": null,
+        "approved_at": null
+      },
+      "production": {
+        "status": "not_required",
+        "approved_by": null,
+        "approved_at": null
+      }
+    },
+    "status": {
+      "product": "not_required",
+      "specification": "not_required",
+      "architecture": "not_required",
+      "artifact_review": "not_required",
+      "threat_model": "not_required",
+      "planning": "completed",
+      "implementation": "completed",
+      "testing": "completed",
+      "verification": "not_required",
+      "code_review": "completed",
+      "security_review": "not_required",
+      "retrospective": "not_required",
+      "production_plan": "not_required",
+      "production_verification": "not_required"
+    },
+    "repo_write_scope": [
+      "AGENTS.md",
+      ".ai/**",
+      ".tasks/TASK-001-token-efficiency/**",
+      ".claude/settings.json",
+      "tools/**",
+      "README.md",
+      "docs/**",
+      ".github/pull_request_template.md"
+    ],
+    "external_actions_allowed": [],
+    "blocked": false,
+    "block_reason": null
+  },
+  "git": {
+    "git_available": true,
+    "branch": "chore/TASK-001-token-efficiency",
+    "head": "0e2d0e6089f4cdb1a6ea0e4e16e49f227be61040",
+    "working_tree": "dirty",
+    "changed_files": [
+      ".ai/dependency-governance.md",
+      ".ai/methodology.md",
+      ".ai/policies/definition-of-done.md",
+      ".ai/policies/testing-policy.md",
+      ".ai/roles/tester.md",
+      ".ai/roles/verifier.md",
+      ".ai/rubrics/security-risk.md",
+      ".ai/security/security-review-checklist.md",
+      ".ai/templates/architecture.md",
+      ".ai/templates/plan.md",
+      ".ai/templates/prd.md",
+      ".ai/templates/production-plan.md",
+      ".ai/templates/retrospective.md",
+      ".ai/templates/review.md",
+      ".ai/templates/security-review.md",
+      ".ai/templates/session-handoff.md",
+      ".ai/templates/specification.md",
+      ".ai/templates/state.json",
+      ".ai/templates/threat-model.md",
+      ".ai/workflows/epic.md",
+      ".ai/workflows/feature.md",
+      ".ai/workflows/hotfix.md",
+      ".ai/workflows/init-project.md",
+      ".ai/workflows/production-change.md",
+      ".ai/workflows/security-sensitive-change.md",
+      ".github/pull_request_template.md",
+      "AGENTS.md",
+      "README.md",
+      "docs/how-to-use.md",
+      "tools/aip.py",
+      "tools/tests/test_aip.py"
+    ],
+    "untracked_files": [],
+    "working_tree_fingerprint": "aff367526b1f248fac3d1cd078712022edd277c884d09c35c4a9b92020c74a69"
+  }
+}

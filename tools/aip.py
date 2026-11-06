@@ -31,6 +31,7 @@ TRACK_PREFIX = {
 }
 
 FULL_GATE_TRACKS = {"PROJECT", "FEATURE", "EPIC"}
+LEAN_SCHEMA = 4  # v4: Definition folded into Plan Gate, Security folded into PR merge, plan.md + review.md only
 VALID_STATUS = {"pending", "in_progress", "completed", "blocked", "not_required"}
 PR_REQUIRED_STATUS = ("implementation", "testing", "verification", "code_review", "retrospective")
 EXTERNAL_EFFECTS = {"EXTERNAL_WRITE", "PRODUCTION_CHANGE", "DESTRUCTIVE"}
@@ -116,12 +117,12 @@ def blank_state(task_id: str, title: str, track: str, complexity: int,
     full_gates = track in FULL_GATE_TRACKS
     production_gate = production_change or destructive
     return {
-        "schema_version": 3,
+        "schema_version": LEAN_SCHEMA,
         "id": task_id,
         "title": title,
         "track": track,
         "complexity": complexity,
-        "phase": "discovery" if track == "PROJECT" else "definition" if full_gates else "planning",
+        "phase": "discovery" if track == "PROJECT" else "planning",
         "blocked": False,
         "block_reason": None,
         "security": {
@@ -138,9 +139,9 @@ def blank_state(task_id: str, title: str, track: str, complexity: int,
             "security_sensitive": security_sensitive,
         },
         "gates": {
-            "definition": gate("pending" if full_gates else "not_required"),
+            "definition": gate("not_required"),
             "plan": gate("pending" if full_gates else "not_required"),
-            "security": gate("pending" if security_sensitive else "not_required"),
+            "security": gate("not_required"),
             "production": gate("pending" if production_gate else "not_required"),
         },
         "repo_write_scope": [],
@@ -157,18 +158,18 @@ def blank_state(task_id: str, title: str, track: str, complexity: int,
             "last_handoff_at": None,
         },
         "status": {
-            "product": "pending" if full_gates else "not_required",
-            "specification": "pending" if full_gates else "not_required",
-            "architecture": "pending" if track in {"PROJECT", "EPIC"} else "pending" if track == "FEATURE" else "not_required",
-            "artifact_review": "pending" if full_gates else "not_required",
+            "product": "not_required",
+            "specification": "not_required",
+            "architecture": "not_required",
+            "artifact_review": "not_required",
             "threat_model": "pending" if (security_sensitive or track in {"PROJECT", "EPIC"}) else "not_required",
             "planning": "pending",
             "implementation": "blocked" if full_gates else "pending",
             "testing": "pending",
-            "verification": "pending" if full_gates or security_sensitive else "not_required",
+            "verification": "not_required",
             "code_review": "pending",
             "security_review": "pending" if security_sensitive else "not_required",
-            "retrospective": "pending" if track != "TASK" else "not_required",
+            "retrospective": "not_required",
             "production_plan": "pending" if production_gate else "not_required",
             "production_verification": "pending" if production_gate else "not_required",
         },
@@ -184,26 +185,10 @@ def gate(status: str) -> dict:
 def create_task_files(directory: Path, state: dict) -> None:
     directory.mkdir(parents=True, exist_ok=False)
     save_json(directory / "state.json", state)
-    template_map = {
-        "prd.md": "prd.md",
-        "specification.md": "specification.md",
-        "architecture.md": "architecture.md",
-        "threat-model.md": "threat-model.md",
-        "plan.md": "plan.md",
-        "artifact-review.md": "review.md",
-        "verification.md": "review.md",
-        "code-review.md": "review.md",
-        "security-review.md": "security-review.md",
-        "production-plan.md": "production-plan.md",
-        "retrospective.md": "retrospective.md",
-    }
-    for output, template in template_map.items():
-        required = artifact_required(output, state)
-        if required:
+    for output, template in (("plan.md", "plan.md"), ("review.md", "review.md")):
+        if artifact_required(output, state):
             source = ROOT / ".ai" / "templates" / template
             (directory / output).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
-    handoff_template = ROOT / ".ai" / "templates" / "session-handoff.md"
-    (directory / "session-handoff.md").write_text(handoff_template.read_text(encoding="utf-8"), encoding="utf-8")
     (directory / "checkpoints").mkdir(exist_ok=True)
 
 
@@ -435,37 +420,26 @@ def select_resume_task(task_id: str | None) -> Path:
 
 
 def artifact_required(name: str, state: dict) -> bool:
+    """Lean (v4) tasks keep only plan.md (+review.md for FEATURE+/security-sensitive).
+
+    Requirements, architecture, threat model and production plan are sections of plan.md;
+    code review, verification and security review are sections of review.md.
+    session-handoff.md is created on demand by the handoff command.
+    """
     track = state["track"]
     sensitive = state["security"]["security_sensitive"]
-    if name in {"prd.md", "specification.md", "artifact-review.md"}:
-        return track in FULL_GATE_TRACKS
-    if name == "architecture.md":
-        return track in FULL_GATE_TRACKS
-    if name == "threat-model.md":
-        return state["security"]["threat_model_required"]
-    if name == "security-review.md":
-        return sensitive
-    if name == "production-plan.md":
-        return state.get("gates", {}).get("production", {}).get("status") != "not_required"
-    if name == "verification.md":
+    if name == "plan.md":
+        return True
+    if name == "review.md":
         return track in FULL_GATE_TRACKS or sensitive
-    if name == "retrospective.md":
-        return track != "TASK"
-    return True
+    return False
 
 
 def ensure_dynamic_artifacts(directory: Path, state: dict) -> None:
-    dynamic = {
-        "threat-model.md": "threat-model.md",
-        "security-review.md": "security-review.md",
-        "production-plan.md": "production-plan.md",
-        "verification.md": "review.md",
-    }
-    for output, template in dynamic.items():
-        target = directory / output
-        if artifact_required(output, state) and not target.exists():
-            source = ROOT / ".ai" / "templates" / template
-            target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    target = directory / "review.md"
+    if artifact_required("review.md", state) and not target.exists():
+        source = ROOT / ".ai" / "templates" / "review.md"
+        target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def cmd_init_project(args: argparse.Namespace) -> None:
@@ -514,6 +488,8 @@ def cmd_approve(args: argparse.Namespace) -> None:
             raise SystemExit("Plan Gate cannot be approved until planning=completed")
         if not state.get("repo_write_scope"):
             raise SystemExit("Plan Gate cannot be approved until repo_write_scope is non-empty")
+        if state["status"].get("threat_model") not in {"completed", "not_required"}:
+            raise SystemExit("Plan Gate cannot be approved until threat_model (section of plan.md) is completed")
         action_errors = external_action_errors(state)
         if action_errors:
             raise SystemExit("Plan Gate cannot be approved; external action policy errors: " + "; ".join(action_errors))
@@ -611,7 +587,8 @@ def cmd_allow_action(args: argparse.Namespace) -> None:
         state["security"]["threat_model_required"] = True
         state["security"]["security_review_required"] = True
         state["effects"]["security_sensitive"] = True
-        state["gates"]["security"] = gate("pending")
+        if state.get("schema_version", 3) < LEAN_SCHEMA:
+            state["gates"]["security"] = gate("pending")
         if state["status"].get("threat_model") == "not_required":
             state["status"]["threat_model"] = "pending"
         if state["status"].get("security_review") == "not_required":
@@ -929,10 +906,12 @@ def required_gate_errors(state: dict, stage: str) -> list[str]:
     errors: list[str] = []
     if state["track"] in FULL_GATE_TRACKS:
         for name in ("definition", "plan"):
-            if state["gates"][name]["status"] != "approved":
+            if state["gates"][name]["status"] not in {"approved", "not_required"}:
                 errors.append(f"Human gate '{name}' is not approved")
+        if state["gates"]["plan"]["status"] == "not_required":
+            errors.append("Human gate 'plan' is not_required for a full-gate track")
     if stage in {"pr", "production", "post-production"} and state["security"]["security_review_required"]:
-        if state["gates"]["security"]["status"] != "approved":
+        if state["gates"]["security"]["status"] not in {"approved", "not_required"}:
             errors.append("Human security gate is not approved")
     if stage in {"production", "post-production"} and state.get("gates", {}).get("production", {}).get("status") != "not_required":
         if state["gates"]["production"]["status"] != "approved":
@@ -953,6 +932,23 @@ def completion_errors(state: dict) -> list[str]:
     return errors
 
 
+def review_section_errors(directory: Path, state: dict) -> list[str]:
+    """Lean tasks: review.md must exist for FEATURE+/sensitive work and carry a filled security section."""
+    errors: list[str] = []
+    if state.get("schema_version", 3) < LEAN_SCHEMA or not artifact_required("review.md", state):
+        return errors
+    review = directory / "review.md"
+    if not review.exists():
+        return ["review.md is missing"]
+    if state["security"]["security_review_required"]:
+        text = review.read_text(encoding="utf-8").replace("\r\n", "\n")
+        match = re.search(r"^## Security review\s*\n(.*?)(?=^## |\Z)", text, flags=re.MULTILINE | re.DOTALL)
+        body = [line for line in (match.group(1).splitlines() if match else []) if line.strip() and not line.strip().startswith("<!--")]
+        if len(body) < 3:
+            errors.append("review.md needs a filled '## Security review' section (invariants, findings, residual risk)")
+    return errors
+
+
 def cmd_validate(args: argparse.Namespace) -> None:
     directory = find_task(args.task)
     state = load_json(directory / "state.json")
@@ -966,6 +962,7 @@ def cmd_validate(args: argparse.Namespace) -> None:
 
     if args.stage in {"pr", "production", "post-production"}:
         errors.extend(completion_errors(state))
+        errors.extend(review_section_errors(directory, state))
     if args.stage in {"production", "post-production"}:
         if state["status"].get("production_plan") not in {"completed", "not_required"}:
             errors.append(f"Production plan status is {state['status'].get('production_plan')!r}, expected completed/not_required")

@@ -19,19 +19,18 @@ A change is done only when every applicable item is true.
 ## Security
 
 - Security-sensitive classification is accurate.
-- Threat model is updated when required.
+- Threat model section of `plan.md` is updated when required.
 - Negative authorization/security tests exist for material controls.
 - No plaintext secret or credential is introduced.
 - Sensitive data logging is reviewed.
 - Dependency/supply-chain impact is reviewed.
-- Security review is approved when required.
+- `## Security review` in review.md is filled (independent reviewer) when required.
 - No unresolved Critical/High finding remains without explicit human risk acceptance.
 
 ## Knowledge
 
-- Task artifacts reflect the final implementation.
+- `plan.md` and `review.md` reflect the final implementation.
 - Durable architecture/security/ops knowledge is promoted to `.memory-bank/`.
-- Retrospective is complete.
 
 ## Delivery
 

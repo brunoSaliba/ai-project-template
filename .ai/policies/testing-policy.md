@@ -1,30 +1,27 @@
 # Testing Policy
 
-Testing depth follows risk, not file count.
+Testing depth follows risk, not file count. CI is the gate for the full suite.
 
-## Cost discipline
+## Testing budget
 
-Batch edits, then test. Iterate on the affected test/file; run the full suite, typecheck and build once before completion. Truncate output; do not re-run a failing test without a new hypothesis.
+| Track | Tests to add |
+|---|---|
+| TASK | Only for the changed behavior: 0-2. Change an existing test before adding a new one. |
+| BUGFIX | 1 regression test that fails before the fix. |
+| FEATURE | One test per acceptance criterion. No extras "just in case". |
+| EPIC / PROJECT | Strategy in `plan.md`; each slice follows the FEATURE rule. |
+| Refactor, style, docs, CI config | No new test unless behavior changes. |
 
-## Minimum expectations
+## Security-sensitive
 
-- BUGFIX: reproduce the defect, then add a regression test.
-- TASK: test changed behavior and nearby regression risk.
-- FEATURE: unit + integration tests for primary rules; end-to-end where the user journey or integration boundary warrants it.
-- EPIC/PROJECT: test strategy is part of architecture and implementation planning.
+Add negative tests **only** for the invariants listed in the threat model, one per invariant, for example: unauthenticated access, wrong role, cross-tenant access, tampered identifiers, malicious input, invalid signatures, timeout behavior, sensitive data in logs. Do not add generic adversarial suites.
 
-## Security-sensitive expectations
+## Running tests (cost discipline)
 
-Add negative tests that try to violate security invariants, including as applicable:
-
-- unauthenticated access;
-- wrong role/permission;
-- cross-tenant/cross-object access;
-- tampered identifiers or claims;
-- invalid/malicious file/input boundaries;
-- replayed/invalid webhook signatures;
-- external dependency timeout/error behavior;
-- rate/size/resource limits;
-- sensitive data not appearing in logs/errors.
+- Run only the affected files/tests while iterating (name filter). Batch edits, then run once.
+- The full suite, typecheck and build run in CI. Run them locally only when the change touches shared code, configuration or dependencies.
+- The Verifier reads existing output or CI results as evidence and does not re-run what already has fresh evidence.
+- Truncate output (failures only). A flaky test is a determinism bug: fix it once; do not loop reruns.
+- Same failure twice for the same reason: diagnose from the error before running again.
 
 Passing tests are necessary evidence, not proof of security.

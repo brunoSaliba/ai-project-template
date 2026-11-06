@@ -6,7 +6,7 @@ Apply this on top of the selected track whenever `security_sensitive=true`.
 
 - Set security risk level and rationale in `state.json`.
 - Read root/nested `SECURITY.md`.
-- Create/update `threat-model.md`.
+- Complete the `Threat model` section of `plan.md`.
 - State the security invariants this change must preserve.
 - Classify affected data.
 - Add explicit abuse cases/negative acceptance criteria.
@@ -33,13 +33,13 @@ Do not weaken a security control to unblock functionality. If requirements confl
 
 ## Review
 
-Security Reviewer independently reviews specification, threat model, implementation diff and tests.
+A fresh Security Reviewer independently reviews the plan/threat model, implementation diff and tests, and fills `## Security review` in `review.md` (CI fails without it).
 
 Critical/High findings block completion unless a human owner explicitly accepts residual risk with rationale.
 
-## Security Gate
+## Security approval (at human merge)
 
-A human records security approval after reviewing:
+There is no separate Security Gate. The human PR reviewer approves security by merging, after reading `## Security review`:
 
 - security invariants;
 - findings and fixes;

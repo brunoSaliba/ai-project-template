@@ -1,10 +1,10 @@
 # Production Change Workflow Overlay
 
-Use this overlay whenever the planned work includes a production deployment, live migration, production secret rotation, DNS/firewall/IAM change, live infrastructure mutation or a destructive action.
+Use this overlay only for effects that happen **outside** the CI/CD pipeline. A deploy that the pipeline performs on merge is covered by the human merge and needs no Production Gate. Use it whenever the planned work includes a production deployment, live migration, production secret rotation, DNS/firewall/IAM change, live infrastructure mutation or a destructive action.
 
 1. Identify the exact production target and blast radius.
 2. Confirm the change exists in `external_actions.allowed`.
-3. Produce a deployment/change plan including prerequisites, ordering, rollback/roll-forward path and verification.
+3. Write the `Production plan` section of `plan.md`: including prerequisites, ordering, rollback/roll-forward path and verification.
 4. Identify secrets/permissions needed and use least privilege.
 5. Complete implementation, tests, verification, code review and required security review before production authorization.
 6. Stop at the **Production Gate**. The agent may prepare commands/actions but must not execute the production/destructive side effect.

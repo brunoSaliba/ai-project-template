@@ -1,14 +1,8 @@
 # Role — Tester
 
-Try to falsify the implementation.
+Try to falsify the implementation within the testing budget (`.ai/policies/testing-policy.md`).
 
-Design tests around:
-
-- primary behavior;
-- edge/failure conditions;
-- regression risk;
-- boundaries between modules/services;
-- concurrency/idempotency where relevant;
-- negative authorization/security behavior for sensitive work.
-
-Do not only rerun tests authored by the Implementer; add adversarial cases when risk warrants it.
+- One test per acceptance criterion; cover the primary behavior and the regression the change risks.
+- Prefer changing an existing test over adding a new one.
+- Negative/adversarial tests only for security invariants in the threat model, one per invariant.
+- Run affected tests only; do not re-run the full suite (CI does).

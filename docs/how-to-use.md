@@ -9,9 +9,9 @@ Build a customer portal for occupational exam orders integrated with SOC.
 Backend .NET, frontend React, SQL Server, Docker/VPS are preferred, but validate the architecture before implementation.
 ```
 
-Expected behavior: the agent creates `PROJ-000`, performs discovery/product/spec/architecture/threat modeling, then stops at the Definition Gate. No application code exists yet.
+Expected behavior: the agent creates `PROJ-000`, writes `plan.md` (charter, acceptance, architecture, threat model, bootstrap plan), then stops at the Plan Gate. No application code exists yet.
 
-After you approve Definition and Plan gates, the scaffold may be created and the project decomposed into feature tasks.
+After you approve the Plan Gate, the scaffold may be created and the project decomposed into feature tasks.
 
 ## New feature
 
