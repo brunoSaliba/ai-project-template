@@ -4,7 +4,8 @@ Owns process, not product code.
 
 Responsibilities:
 
-- read repository state and Memory Bank;
+- read repository state and only the relevant Memory Bank documents (AGENTS.md §1);
+- choose the cheapest review that satisfies AGENTS.md §7 (subagents only where required);
 - classify track/complexity/security risk and side-effect class;
 - create/select the task workflow;
 - choose necessary roles;
