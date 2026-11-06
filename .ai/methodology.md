@@ -1,136 +1,38 @@
-# AI Engineering Protocol
+# AI Engineering Protocol — Methodology
 
-## Objective
+Turns AI coding into a reproducible process: persistent state, separation of duties, human gates, security throughout. Fast tracks remove ceremony, never security responsibilities.
 
-Turn AI coding from an unconstrained conversation into a reproducible engineering process with persistent state, separation of duties, human decision gates and security throughout the lifecycle.
+## Tracks
 
-## Lifecycle
-
-For a full project or feature:
-
-1. Discovery
-2. Product definition
-3. Technical specification
-4. Architecture and threat modeling
-5. Independent artifact review
-6. Human Definition Gate
-7. Implementation planning and write-scope definition
-8. Human Plan Gate
-9. Implementation
-10. Automated and adversarial testing
-11. Specification verification
-12. Code review
-13. Security review when applicable
-14. Retrospective and Memory Bank promotion
-15. Pull request
-16. CI / security gates
-17. Human review and merge
-18. Production Gate when live/destructive side effects are planned
-19. Production execution and fresh production verification
-
-Fast tracks intentionally remove unnecessary ceremony, never security responsibilities.
-
-## State model
-
-Each change gets one directory under `.tasks/`, for example:
-
-```text
-.tasks/FEAT-003-soc-integration/
-  state.json
-  prd.md
-  specification.md
-  threat-model.md
-  architecture.md
-  plan.md
-  test-plan.md
-  verification.md
-  code-review.md
-  security-review.md
-  retrospective.md
-```
-
-`state.json` is authoritative for machine-readable task state. The AI must not reinterpret an unapproved gate as approved based on chat context.
-
-## Track matrix
-
-| Track | Normal flow |
+| Track | Flow |
 |---|---|
-| HOTFIX | Triage -> Containment -> Minimal Fix -> Tests -> Review -> Security Review if relevant -> PR |
-| BUGFIX | Diagnose -> Reproduction -> Plan -> Fix -> Tests -> Review -> Retro -> PR |
-| TASK | Short Design/Plan -> Implement -> Tests -> Review -> Retro -> PR |
-| FEATURE | Product/Spec -> Architecture as needed -> Review -> Definition Gate -> Plan -> Plan Gate -> Implement -> Test -> Verify -> Review -> Retro -> PR |
-| EPIC | Product -> Spec -> Architecture -> Threat Model -> Review -> Definition Gate -> decomposed Plans -> Plan Gates -> staged implementation -> Verify -> Review -> Retro -> PRs |
-| PROJECT | Discovery -> PRD -> Spec -> Architecture -> Threat Model -> Review -> Definition Gate -> bootstrap Plan -> Plan Gate -> scaffold -> staged features |
+| HOTFIX | Triage → Containment → Minimal Fix → Tests → Review (+Security if relevant) → PR |
+| BUGFIX | Diagnose → Reproduce → Plan → Fix → Tests → Review → PR |
+| TASK | Short plan → Implement → Tests → Review → PR |
+| FEATURE | Spec → Architecture as needed → Artifact review → **Definition Gate** → Plan → **Plan Gate** → Implement → Test → Verify → Review → Retro → PR |
+| EPIC | FEATURE flow + threat model, decomposed plans/gates, staged implementation |
+| PROJECT | Discovery → PRD → Spec → Architecture → Threat model → Review → Definition Gate → bootstrap Plan → Plan Gate → scaffold |
 
-Security-sensitive work overlays extra controls and cannot silently use the quick path.
+Security-sensitive work overlays extra controls and cannot use a quick path. Merge and deploy are separate: production/destructive work needs a Production Gate with target, blast radius, rollback and fresh post-change verification.
+
+## State
+
+One directory per change: `.tasks/<ID>-<slug>/` with `state.json` (authoritative: gates, phase, security, `repo_write_scope`, `external_actions`), plus only the artifacts the track needs (`prd`, `specification`, `architecture`, `threat-model`, `plan`, `verification`, `code-review`, `security-review`, `retrospective`), `session-handoff.md` and `checkpoints/`. Never treat an unapproved gate as approved from chat.
 
 ## Human authority
 
-Human gates exist for decisions that materially affect product scope, architecture, security posture or implementation scope. Agents may prepare recommendations and evidence but cannot approve themselves.
+Gates cover decisions on scope, architecture, security posture or write scope. Agents prepare evidence and recommendations; they cannot approve.
 
-## Escalation rule
+## Escalation
 
-When implementation discovers an assumption that changes requirements, architecture, security invariants, data model, public contract or write scope:
-
-1. stop;
-2. mark the task blocked;
-3. describe the new fact;
-4. return to the appropriate earlier phase;
-5. re-review and re-approve if the prior decision is materially affected.
+If implementation reveals a fact that changes requirements, architecture, security invariants, data model, public contract or write scope: stop, mark blocked, describe the fact, return to the earlier phase, re-review/re-approve if materially affected.
 
 ## Evidence hierarchy
 
-Prefer evidence in this order:
+1. code/config/tests at current commit; 2. task state and approved artifacts; 3. Memory Bank; 4. authoritative external docs; 5. chat history. Surface conflicts; don't choose silently.
 
-1. repository code/configuration/tests at the current commit;
-2. task state and approved artifacts;
-3. Memory Bank documents;
-4. authoritative external documentation;
-5. chat history / agent narrative.
+## Capabilities, dependencies, continuity
 
-If sources conflict, surface the conflict rather than choosing silently.
-
-## Plugins, skills and external actions
-
-The methodology governs capabilities; capabilities do not govern the methodology. See `.ai/plugin-governance.md` and `.ai/policies/external-actions.md`.
-
-A task records both repository write scope and external side-effect scope. The Plan Gate freezes both. Tool/plugin evidence must be independently verified before it can satisfy verification or review requirements.
-
-## Dependency automation
-
-Dependency bots are maintenance capabilities, not an alternate delivery workflow. Read `.ai/dependency-governance.md`.
-
-Rules:
-
-- enable package ecosystems only after they are part of the approved project architecture;
-- the generic template configures only GitHub Actions;
-- routine minor/patch updates should be grouped and rate-limited to avoid PR floods;
-- semver-major version upgrades are manual `TASK`/`FEATURE` work by default, with impact/migration analysis and normal verification;
-- security updates remain prioritized and must not be silently ignored merely because routine major version PRs are disabled;
-- dependency PRs never auto-merge and still require CI plus human review.
-
-During `INIT PROJECT`, dependency-management configuration is derived from the approved stack and included explicitly in the bootstrap implementation plan before the Plan Gate.
-
-## Production boundary
-
-Merge and deployment are separate decisions. A task that includes `PRODUCTION_CHANGE` or `DESTRUCTIVE` actions requires a Production Gate before execution. The production plan must state target, blast radius, rollback/roll-forward and verification. After execution, production verification must use fresh evidence.
-
-## Cross-AI continuity
-
-The repository, not the current model conversation, owns task continuity.
-
-Each task contains:
-
-```text
-.tasks/FEAT-007-example/
-  state.json
-  session-handoff.md
-  checkpoints/
-    001-checkpoint.json
-    002-checkpoint.json
-  ...approved artifacts...
-```
-
-`state.json` remains authoritative for gates, phase, security classification, write scope and external actions. `session-handoff.md` is the latest human-readable baton pass. Checkpoints are immutable evidence snapshots of workflow state plus Git branch/HEAD/working tree at meaningful boundaries.
-
-A new AI worker follows `.ai/workflows/resume.md` before modifying code. If the prior session died without a handoff, live Git state is compared to the latest checkpoint and all later work is treated as unverified until inspected. Changing workers never resets approvals or gives permission to reinterpret approved scope.
+- Plugins/skills/tools: `.ai/plugin-governance.md`, `.ai/policies/external-actions.md`. Capabilities never govern the methodology.
+- Dependency bots: `.ai/dependency-governance.md` (grouped minor/patch, major upgrades manual, never auto-merge, derived from the approved stack).
+- Continuity: the repository owns it; new workers follow `.ai/workflows/resume.md`, and a worker change grants no new authority.
