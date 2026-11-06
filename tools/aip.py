@@ -871,13 +871,13 @@ def git_changed_files(base: str) -> list[str]:
 CLASSIFY_DEFAULTS = {
     "sensitive": [
         "auth", "tenant", "permission", "guard", "security", "crypto", "secret", "token",
-        "webhook", "upload", "payment", "migrations?/", "alembic", "\.github/workflows",
-        "(^|/)dockerfile", "docker-compose", "^deploy/", "\.env",
-        "requirements\.txt", "package(-lock)?\.json", "pyproject\.toml", "go\.mod",
+        "webhook", "upload", "payment", "migrations?/", "alembic", r"\.github/workflows",
+        "(^|/)dockerfile", "docker-compose", "^deploy/", r"\.env",
+        r"requirements\.txt", r"package(-lock)?\.json", r"pyproject\.toml", r"go\.mod",
     ],
     "non_code": [
-        "(^|/)(tests?|__tests__|docs|\.tasks|\.memory-bank|\.ai|tools)/",
-        "(^|/)test_[^/]*$", "\.(test|spec)\.[a-z]+$", "\.md$", "\.pdf$",
+        r"(^|/)(tests?|__tests__|docs|\.tasks|\.memory-bank|\.ai|tools)/",
+        "(^|/)test_[^/]*$", r"\.(test|spec)\.[a-z]+$", r"\.md$", r"\.pdf$",
     ],
     "module_depth": 2,
     "max_task_code_files": 5,
