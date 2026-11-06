@@ -868,6 +868,70 @@ def git_changed_files(base: str) -> list[str]:
     raise SystemExit(f"Unable to compute changed files from {base}: {last_error}")
 
 
+CLASSIFY_DEFAULTS = {
+    "sensitive": [
+        "auth", "tenant", "permission", "guard", "security", "crypto", "secret", "token",
+        "webhook", "upload", "payment", "migrations?/", "alembic", "\.github/workflows",
+        "(^|/)dockerfile", "docker-compose", "^deploy/", "\.env",
+        "requirements\.txt", "package(-lock)?\.json", "pyproject\.toml", "go\.mod",
+    ],
+    "non_code": [
+        "(^|/)(tests?|__tests__|docs|\.tasks|\.memory-bank|\.ai|tools)/",
+        "(^|/)test_[^/]*$", "\.(test|spec)\.[a-z]+$", "\.md$", "\.pdf$",
+    ],
+    "module_depth": 2,
+    "max_task_code_files": 5,
+    "max_feature_code_files": 15,
+}
+TRACK_ORDER = ["TASK", "BUGFIX", "FEATURE", "EPIC"]
+
+
+def load_classify_config() -> dict:
+    """Defaults overridden by `.ai/classify.json` (project-specific paths/limits)."""
+    config = dict(CLASSIFY_DEFAULTS)
+    path = ROOT / ".ai" / "classify.json"
+    if path.exists():
+        config.update(json.loads(path.read_text(encoding="utf-8")))
+    return config
+
+
+def classify_paths(paths: Iterable[str], bugfix: bool = False, current: str | None = None,
+                   config: dict | None = None) -> dict:
+    """Deterministic track from touched paths. Only escalates, never downgrades `current`."""
+    cfg = config or load_classify_config()
+    sensitive_re = re.compile("(" + "|".join(cfg["sensitive"]) + ")", re.IGNORECASE)
+    non_code_re = re.compile("(" + "|".join(cfg["non_code"]) + ")", re.IGNORECASE)
+    files = [p.replace("\\", "/").removeprefix("./") for p in paths if p.strip()]
+    sensitive = [p for p in files if sensitive_re.search(p)]
+    code = [p for p in files if not non_code_re.search(p)]
+    depth = cfg["module_depth"]
+    modules = {"/".join(p.split("/")[:depth]) for p in code}
+    max_task, max_feature = cfg["max_task_code_files"], cfg["max_feature_code_files"]
+    reasons: list[str] = []
+    track = "BUGFIX" if bugfix else "TASK"
+    if sensitive:
+        track = "FEATURE"
+        reasons.append(f"sensitive paths: {', '.join(sensitive[:5])}")
+    if len(modules) > 1:
+        track = "FEATURE"
+        reasons.append(f"{len(modules)} code modules")
+    if len(code) > max_feature:
+        track = "FEATURE"
+        reasons.append(f"{len(code)} code files > {max_feature}")
+    elif len(code) > max_task and track in ("TASK", "BUGFIX"):
+        reasons.append(f"{len(code)} code files > {max_task}: split or justify")
+    if current in TRACK_ORDER and TRACK_ORDER.index(current) > TRACK_ORDER.index(track):
+        track = current
+        reasons.append(f"kept {current} (never downgrade)")
+    return {"track": track, "security_sensitive": bool(sensitive), "code_files": len(code),
+            "modules": sorted(modules), "reasons": reasons}
+
+
+def cmd_classify(args: argparse.Namespace) -> None:
+    paths = args.paths or git_changed_files(args.base)
+    print(json.dumps(classify_paths(paths, args.bugfix, args.current), indent=2))
+
+
 def matches_scope(path: str, patterns: Iterable[str]) -> bool:
     normalized = path.replace("\\", "/")
     for pattern in patterns:
@@ -1104,6 +1168,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--stage", choices=["implementation", "pr", "production", "post-production"], default="implementation")
     p.add_argument("--no-git", action="store_true", help="Validate state only; skip diff/scope/secret scan")
     p.set_defaults(func=cmd_validate)
+
+    p = sub.add_parser("classify", help="Deterministic track from touched paths (default: git diff vs --base)")
+    p.add_argument("paths", nargs="*")
+    p.add_argument("--base", default="origin/main")
+    p.add_argument("--bugfix", action="store_true", help="Work is a bug fix (adds regression-test requirement)")
+    p.add_argument("--current", choices=TRACK_ORDER, help="Current track; result never goes below it")
+    p.set_defaults(func=cmd_classify)
 
     return parser
 

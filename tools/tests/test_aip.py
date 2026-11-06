@@ -19,6 +19,18 @@ class ProtocolTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             aip.blank_state("BUG-001", "auth bug", "BUGFIX", 2, True, "high")
 
+    def test_classify_small_docs_and_tests_is_task(self):
+        cfg = aip.CLASSIFY_DEFAULTS
+        r = aip.classify_paths(["src/app/tests/test_a.py", "docs/x.md", ".tasks/T/plan.md"], config=cfg)
+        self.assertEqual(r["track"], "TASK")
+
+    def test_classify_sensitive_or_multi_module_is_feature_and_never_downgrades(self):
+        cfg = aip.CLASSIFY_DEFAULTS
+        self.assertEqual(aip.classify_paths(["src/auth/jwt.py"], config=cfg)["track"], "FEATURE")
+        self.assertEqual(aip.classify_paths(["src/a/x.py", "src/b/y.py"], config=cfg)["track"], "FEATURE")
+        self.assertEqual(aip.classify_paths(["src/a/x.py"], current="FEATURE", config=cfg)["track"], "FEATURE")
+        self.assertEqual(aip.classify_paths(["src/a/x.py"], bugfix=True, config=cfg)["track"], "BUGFIX")
+
     def test_feature_requires_plan_gate_only(self):
         state = aip.blank_state("FEAT-001", "x", "FEATURE", 4, False, "medium")
         self.assertEqual(state["gates"]["definition"]["status"], "not_required")
