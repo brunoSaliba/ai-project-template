@@ -16,7 +16,7 @@ Read the Memory Bank `README.md` index and only needed documents. Do not read cl
 
 ## 2. Classification
 
-`HOTFIX`, `BUGFIX`, `TASK` (small, bounded), `FEATURE`, `EPIC`, `PROJECT` (init). When unclear use `.ai/rubrics/complexity.md`. Upgrade on hidden complexity; never downgrade to bypass governance.
+`HOTFIX`, `BUGFIX`, `TASK` (small, bounded), `FEATURE`, `EPIC`, `PROJECT` (init). Run `python tools/aip.py classify` (rules in `.ai/rubrics/complexity.md`, per-project overrides in `.ai/classify.json`) before choosing the track; it only escalates. One goal = one task = one PR. Upgrade on hidden complexity; never downgrade to bypass governance.
 
 ## 3. Security
 

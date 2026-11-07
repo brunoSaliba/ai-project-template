@@ -1,25 +1,16 @@
 # Complexity Rubric
 
-Score complexity before choosing the workflow. Use the highest reasonable score when uncertain.
+Run `python tools/aip.py classify [paths...] [--bugfix] [--current TRACK]` (default: `git diff` vs `origin/main`). It is deterministic and only escalates, never downgrades.
 
-Add points for each material factor:
+| Result | When |
+|---|---|
+| TASK | Only tests/docs/tools/.tasks/.ai, or ≤5 code files in a single module (`apps/api` or `apps/web`), no sensitive path |
+| BUGFIX | Same as TASK with `--bugfix` (adds one regression test) |
+| FEATURE | Sensitive path (auth, tenant, token, upload, webhook, migrations, CI, Docker, deploy, .env, dependencies), or >1 code module, or >15 code files |
+| EPIC / PROJECT / HOTFIX | Declared manually |
 
-- +1: multiple files or modules
-- +1: public API/contract behavior changes
-- +1: database/schema migration
-- +1: external integration
-- +1: async/background processing
-- +1: infrastructure/deployment change
-- +1: cross-cutting architecture impact
-- +1: backward compatibility/data migration concerns
-- +1: security-sensitive trust-boundary impact
-- +1: multiple user roles/tenants or complex business rules
+Project-specific sensitive paths, module depth and limits: override in `.ai/classify.json` (keys `sensitive`, `non_code` regex lists, `module_depth`, `max_task_code_files`, `max_feature_code_files`; defaults in `tools/aip.py`).
 
-Guidance:
+6-15 code files in one module stays TASK/BUGFIX but the tool warns: split the work or justify in `plan.md`.
 
-- 0–1: trivial/small TASK
-- 2–3: TASK or BUGFIX
-- 4–6: FEATURE
-- 7+: EPIC
-
-Security sensitivity can force a minimum FEATURE workflow even at low implementation complexity.
+Goal-based work (e.g. "reduce tests") is ONE task and ONE PR, not one FEAT per step. Re-run `classify` if scope grows; if it returns a higher track, upgrade.
