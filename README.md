@@ -1,88 +1,87 @@
 # AI Project Template
 
-A vendor-neutral repository template for disciplined AI-assisted software engineering.
+Um template de repositório, independente de fornecedor, para engenharia de software disciplinada com apoio de IA.
 
-The protocol makes AI agents follow a controlled path instead of jumping from a request directly to code:
+O protocolo faz os agentes de IA seguirem um caminho controlado, em vez de pularem do pedido direto para o código:
 
-`Plan (acceptance + architecture + threat model) -> Fresh review -> Plan Gate -> Implementation -> Affected tests -> Code/Security Review -> PR -> CI -> Human Merge`
+`Plano (critérios de aceite + arquitetura + modelagem de ameaças) -> Revisão independente -> Plan Gate -> Implementação -> Testes afetados -> Revisão de código/segurança -> PR -> CI -> Merge humano`
 
-Security is not a final checklist. It is part of discovery, requirements, architecture, planning, implementation, verification, CI and review.
+Segurança não é uma checklist no final. Ela faz parte da descoberta, dos requisitos, da arquitetura, do planejamento, da implementação, da verificação, do CI e da revisão.
 
-## Start a new project
+## Começar um projeto novo
 
-1. Create a repository from this template.
-2. Protect `main` using the GitHub setup in `docs/github-repository-setup.md`.
-3. Open the repository with your AI coding tool.
-4. Say:
+1. Crie um repositório a partir deste template.
+2. Proteja a `main` seguindo a configuração do GitHub em `docs/github-repository-setup.md`.
+3. Abra o repositório na sua ferramenta de programação com IA.
+4. Diga:
 
 ```text
 INIT PROJECT
 
-<describe the product, users, integrations, constraints and preferred stack>
+<descreva o produto, os usuários, as integrações, as restrições e a stack preferida>
 ```
 
-The agent must read `AGENTS.md` and `.ai/workflows/init-project.md`. Application code is prohibited until the required human gates are approved.
+O agente deve ler `AGENTS.md` e `.ai/workflows/init-project.md`. É proibido escrever código da aplicação até que os gates humanos exigidos sejam aprovados.
 
-## Adopt an existing project
+## Adotar em um projeto existente
 
-Say:
+Diga:
 
 ```text
 INIT EXISTING PROJECT
 
-Analyze this repository and adopt the AI Engineering Protocol.
+Analise este repositório e adote o AI Engineering Protocol.
 ```
 
-The agent must inventory the existing system, security boundaries, tests, CI/CD, dependencies and technical debt before changing product behavior.
+O agente deve inventariar o sistema existente, os limites de segurança, os testes, o CI/CD, as dependências e a dívida técnica antes de mudar o comportamento do produto.
 
-## Normal work
+## Trabalho do dia a dia
 
-You can describe work naturally. The orchestrator classifies it as `HOTFIX`, `BUGFIX`, `TASK`, `FEATURE` or `EPIC` and selects the matching workflow.
+Você pode descrever o trabalho em linguagem natural. O orquestrador o classifica como `HOTFIX`, `BUGFIX`, `TASK`, `FEATURE` ou `EPIC` e escolhe o workflow correspondente.
 
-Security-sensitive work cannot use the normal fast path. Any change involving authentication, authorization, tenancy, secrets, cryptography, sensitive data, file parsing/upload, external URL fetching, privileged operations, CI/CD, infrastructure, webhooks, payments, or other trust-boundary changes requires the security-sensitive workflow overlay.
+Trabalho sensível à segurança não pode usar o caminho rápido normal. Qualquer mudança que envolva autenticação, autorização, isolamento entre tenants, segredos, criptografia, dados sensíveis, leitura/upload de arquivos, acesso a URLs externas, operações privilegiadas, CI/CD, infraestrutura, webhooks, pagamentos ou outros limites de confiança exige também o workflow de mudanças sensíveis à segurança.
 
-## Repository model
+## Estrutura do repositório
 
-- `AGENTS.md` — constitution for every AI agent.
-- `CLAUDE.md` — Claude entry point importing the shared constitution.
-- `.github/copilot-instructions.md` — Copilot entry point pointing to the same rules.
-- `.ai/` — methodology, roles, workflows, plugin/tool governance, policies and security guidance.
-- `.tasks/` — per-change execution state, handoffs, checkpoints and artifacts.
-- `.memory-bank/` — durable project knowledge that survives individual tasks and chat sessions.
-- `tools/aip.py` — dependency-free protocol helper for task state, human gate recording and CI validation.
-- `.github/workflows/ai-governance.yml` — machine check for task state, write scope and high-confidence secret patterns.
+- `AGENTS.md` — constituição que vale para todo agente de IA.
+- `CLAUDE.md` — ponto de entrada do Claude, que importa a constituição compartilhada.
+- `.github/copilot-instructions.md` — ponto de entrada do Copilot, que aponta para as mesmas regras.
+- `.ai/` — metodologia, papéis, workflows, governança de plugins/ferramentas, políticas e orientações de segurança.
+- `.tasks/` — estado de execução, handoffs, checkpoints e artefatos de cada mudança.
+- `.memory-bank/` — conhecimento duradouro do projeto, que sobrevive a tarefas e sessões de chat individuais.
+- `tools/aip.py` — utilitário do protocolo, sem dependências, para estado das tarefas, registro dos gates humanos e validação no CI.
+- `.github/workflows/ai-governance.yml` — verificação automática do estado das tarefas, do escopo de escrita e de padrões de segredos com alta confiança.
 
-## Protocol CLI
+## CLI do protocolo
 
 ```bash
-python tools/aip.py new-task --track FEATURE --title "Import employees"
+python tools/aip.py new-task --track FEATURE --title "Importar funcionários"
 python tools/aip.py status --task FEAT-001
 python tools/aip.py approve --task FEAT-001 --gate definition --by "Bruno"
 python tools/aip.py approve --task FEAT-001 --gate plan --by "Bruno"
-python tools/aip.py allow-action --task FEAT-001 --plugin GitHub --action create_pr --effect EXTERNAL_WRITE --target repository --purpose "Open the approved PR"
+python tools/aip.py allow-action --task FEAT-001 --plugin GitHub --action create_pr --effect EXTERNAL_WRITE --target repository --purpose "Abrir o PR aprovado"
 python tools/aip.py validate --task FEAT-001 --base origin/main
-python tools/aip.py checkpoint --task FEAT-001 --agent "Codex" --current-unit "Task 3" --next-action "Continue tests"
-python tools/aip.py handoff --task FEAT-001 --agent "Codex" --next-action "Continue implementation"
+python tools/aip.py checkpoint --task FEAT-001 --agent "Codex" --current-unit "Tarefa 3" --next-action "Continuar os testes"
+python tools/aip.py handoff --task FEAT-001 --agent "Codex" --next-action "Continuar a implementação"
 python tools/aip.py resume --task FEAT-001
 ```
 
-AI agents are forbidden from invoking `approve` on behalf of a human. The command exists to record a human decision, not to manufacture one.
+Agentes de IA são proibidos de executar `approve` em nome de um humano. O comando existe para registrar uma decisão humana, não para fabricar uma.
 
-## Security baseline
+## Base de segurança
 
-The template uses OWASP ASVS 5.0.0 as a verification reference for web application security, with project-specific requirements selected during initialization. It also requires threat modeling and explicit security invariants for sensitive changes. Automated tools are treated as evidence, not proof of security.
+O template usa o OWASP ASVS 5.0.0 como referência de verificação para a segurança de aplicações web, com requisitos específicos do projeto escolhidos na inicialização. Também exige modelagem de ameaças e invariantes de segurança explícitos em mudanças sensíveis. Ferramentas automatizadas são tratadas como evidência, não como prova de segurança.
 
-## What the template intentionally does not choose
+## O que o template não escolhe, de propósito
 
-The template does not force .NET, Node, Python, React, PostgreSQL, SQL Server, Docker, Kubernetes or any other application stack. During `INIT PROJECT`, architecture is selected and stack-specific CI, SAST, dependency scanning and test commands are generated after human approval.
+O template não impõe .NET, Node, Python, React, PostgreSQL, SQL Server, Docker, Kubernetes nem qualquer outra stack. Durante o `INIT PROJECT`, a arquitetura é escolhida e, após a aprovação humana, são gerados o CI, o SAST, a análise de dependências e os comandos de teste específicos da stack.
 
-## Plugins and external tools
+## Plugins e ferramentas externas
 
-Plugins/skills are specialists inside the protocol, not competing orchestrators. Read-only capabilities may support any relevant phase. External writes, production changes and destructive actions must be declared in the approved plan; the allowlist freezes at Plan Gate. Production/destructive execution additionally requires the Production Gate.
+Plugins e skills são especialistas dentro do protocolo, não orquestradores concorrentes. Recursos somente leitura podem apoiar qualquer fase relevante. Escritas externas, mudanças em produção e ações destrutivas devem ser declaradas no plano aprovado; a lista de ações permitidas é congelada no Plan Gate. A execução em produção ou destrutiva exige ainda o Production Gate.
 
-A plugin's claim is evidence, not authority. Record material evidence with `python tools/aip.py record-evidence ...` and independently verify it.
+O que um plugin afirma é evidência, não autoridade. Registre as evidências relevantes com `python tools/aip.py record-evidence ...` e verifique-as de forma independente.
 
-## Switching AI models
+## Trocar de modelo de IA
 
-The project is deliberately model-independent. If one worker runs out of tokens, open the same repository/branch in another worker and use `RESUME`. Human gates, approved architecture, write scope and external-action permissions remain unchanged. The new worker reconstructs context from `state.json`, `session-handoff.md`, checkpoints, approved artifacts and live Git evidence rather than relying on the previous chat.
-# ai-project-template
+O projeto é independente de modelo por decisão de design. Se um agente ficar sem tokens, abra o mesmo repositório/branch em outro e use `RESUME`. Os gates humanos, a arquitetura aprovada, o escopo de escrita e as permissões de ações externas permanecem iguais. O novo agente reconstrói o contexto a partir de `state.json`, `session-handoff.md`, checkpoints, artefatos aprovados e evidências atuais do Git, em vez de depender do chat anterior.
